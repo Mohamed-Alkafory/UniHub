@@ -3,18 +3,40 @@
 # Replace the placeholder usernames below with the real GitHub handles of the four team members.
 # Order matters: the last matching pattern wins.
 #
-# Default owner for everything.
-*                       @team-lead-username
+# Team:
+#   @gui-owner          - JavaFX screens, FXML, validation
+#   @database-owner     - database/, server dao + connection
+#   @networking-owner   - ServerSocket/Socket, codec, protocol, connection errors/disconnects
+#   @server-logic-owner - dispatcher/handlers, services, auth, role checks, ExecutorService,
+#                         synchronization/transactions, integration tests, CI/docs
 
-# Module owners.
-/client/                @gui-developer-username
-/shared/                @networking-developer-username
-/server/network/        @networking-developer-username
-/server/handlers/       @networking-developer-username
-/shared/protocol/       @networking-developer-username
-/server/dao/            @database-developer-username
-/server/connection/     @database-developer-username
-/server/services/       @database-developer-username
-/database/              @database-developer-username
-/docs/                  @integration-developer-username
-/.github/               @integration-developer-username
+# Default owner for everything.
+*                                                       @server-logic-owner
+
+# GUI (client screens). The client network package is overridden below.
+/client/                                                @gui-owner
+/client/src/test/                                       @gui-owner
+
+# Database.
+/database/                                              @database-owner
+/server/src/main/java/edu/smartuniversity/server/dao/          @database-owner
+/server/src/main/java/edu/smartuniversity/server/connection/   @database-owner
+/server/src/main/resources/db.properties.example        @database-owner
+
+# Networking: contracts, server/client sockets and transport.
+/shared/                                                @networking-owner
+/client/src/main/java/edu/smartuniversity/client/network/      @networking-owner
+/server/src/main/java/edu/smartuniversity/server/network/      @networking-owner
+
+# Shared file: ServerSocket/accept loop = networking; ExecutorService policy = server logic.
+/server/src/main/java/edu/smartuniversity/server/network/UniversityServer.java  @networking-owner @server-logic-owner
+
+# Server logic & integration.
+/server/src/main/java/edu/smartuniversity/server/handlers/      @server-logic-owner
+/server/src/main/java/edu/smartuniversity/server/services/      @server-logic-owner
+/server/src/main/java/edu/smartuniversity/server/security/      @server-logic-owner
+/server/src/main/java/edu/smartuniversity/server/concurrency/   @server-logic-owner
+/server/src/main/java/edu/smartuniversity/server/ServerMain.java  @server-logic-owner
+/server/src/test/                                       @server-logic-owner
+/docs/                                                  @server-logic-owner
+/.github/                                               @server-logic-owner

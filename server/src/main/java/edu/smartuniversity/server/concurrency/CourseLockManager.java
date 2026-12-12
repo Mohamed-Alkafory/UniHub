@@ -9,7 +9,10 @@ import java.util.concurrent.locks.ReentrantLock;
  *
  * <p>Two students registering for the last seat must not both succeed. The database transaction
  * plus a row lock is the authoritative guard; this manager adds an in-process guard and keeps the
- * intent obvious. See {@code docs/architecture.md}.</p>
+ * intent obvious. See {@code docs/architecture.md}.
+ *
+ * <p>TODO(logic): wire {@link #lockFor(int)} into the registration service together with the
+ * database transaction (owner: server logic &amp; integration).</p>
  */
 public final class CourseLockManager {
 

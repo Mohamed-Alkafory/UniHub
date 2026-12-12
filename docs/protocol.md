@@ -3,6 +3,16 @@
 Both the JavaFX client and the server use a single codec: `shared/.../protocol/Codec`. This
 document is the contract for that codec and for every operation.
 
+## Ownership
+
+- **Networking** owns this document, the framing/type tags, `Codec`, and connection/disconnect
+  behaviour.
+- **Server logic & integration** owns each operation's semantics: handler, service, session/role
+  checks, and error mapping.
+- **Database** owns the persistence details behind each operation (queries, constraints,
+  transactions).
+- **GUI** owns how each response is presented to the user.
+
 ## Transport
 
 - TCP socket. Server default port **5000** (`SMART_UNI_PORT` or first CLI argument overrides it).

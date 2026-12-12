@@ -52,6 +52,8 @@ public final class UniversityServer implements AutoCloseable {
                 throw new IllegalStateException("Server is already running");
             }
             serverSocket = new ServerSocket(port);
+            // TODO(logic): ExecutorService sizing, backpressure and graceful drain are owned by
+            // server logic & integration; the accept loop and socket lifecycle are networking.
             executor = Executors.newFixedThreadPool(poolSize, new NamedThreadFactory());
             running = true;
         }

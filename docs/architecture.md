@@ -68,13 +68,27 @@ edu.smartuniversity
     └── views         FXML under resources (login.fxml)
 ```
 
+## Team ownership
+
+| Member | Role | Paths | TODO tag |
+| --- | --- | --- | --- |
+| 1 | GUI developer | `client/**` except `client/**/network/**` | `TODO(gui)` |
+| 2 | Database developer | `database/**`, `server/**/dao/**`, `server/**/connection/**` | `TODO(db)` |
+| 3 | Networking developer | `shared/protocol/**`, `server/**/network/**`, `client/**/network/**` (sockets, codec, disconnects) | `TODO(network)` |
+| 4 | Server logic & integration | `server/**/handlers/**`, `server/**/services/**`, `server/**/security/**`, `server/**/concurrency/**` (dispatch, services, auth, roles, ExecutorService policy, synchronization/transactions, integration tests) | `TODO(logic)` |
+
+`UniversityServer` is shared: the `ServerSocket`/accept loop is networking, the `ExecutorService`
+policy is server logic & integration. The reviewer list lives in `.github/CODEOWNERS`.
+
 ## Threading model
 
-- **Server.** `UniversityServer` runs a blocking accept loop and submits each `ClientHandler` to a
-  fixed-size `ExecutorService`. A slow or disconnected client therefore cannot exhaust the JVM.
+- **Server.** `UniversityServer` runs a blocking accept loop (networking) and submits each
+  `ClientHandler` to a fixed-size `ExecutorService` (pool policy owned by server logic &
+  integration). A slow or disconnected client therefore cannot exhaust the JVM.
 - **Client.** `ClientNetwork.sendAsync` submits the blocking socket exchange to a single background
   executor and delivers the result back on the JavaFX application thread via `Platform.runLater`.
-  The UI is never blocked waiting for a response.
+  The UI is never blocked waiting for a response. The socket transport is networking; the
+  controllers/FXML are GUI.
 - **One exchange at a time per socket.** `ServerConnection.send` is `synchronized`; a socket carries
   one request followed by one response.
 

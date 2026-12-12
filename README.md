@@ -179,13 +179,18 @@ the login handler are implemented.
 
 | Member | Role | Owns |
 | --- | --- | --- |
-| 1 | GUI developer | `client/**` (controllers, FXML, navigation, validation) |
-| 2 | Database developer | `database/**`, `server/dao/**`, `server/connection/**`, `server/security/**` |
-| 3 | Networking developer | `shared/protocol/**`, `server/network/**`, `server/handlers/**`, `client/network/**` |
-| 4 | Integration & testing | build/CI, `docs/**`, tests, concurrency verification, final integration |
+| 1 | GUI developer | `client/**` except `client/**/network/**` — JavaFX screens, FXML, navigation, input validation, user feedback |
+| 2 | Database developer | `database/**`, `server/**/dao/**`, `server/**/connection/**` — schema, SQL scripts, JDBC, data integrity |
+| 3 | Networking developer | `shared/protocol/**`, `server/**/network/**` (ServerSocket, connection handling), `client/**/network/**` (client Socket) — codec/protocol, connection errors and disconnects |
+| 4 | Server logic & integration (project lead) | `server/**/handlers/**`, `server/**/services/**`, `server/**/security/**`, `server/**/concurrency/**` — request dispatcher and handlers, services, authentication, role checks, ExecutorService, synchronization and transactions, integration tests, CI/docs |
+
+TODO tags map directly to owners: `TODO(gui)` → member 1, `TODO(db)` → member 2,
+`TODO(network)` → member 3, `TODO(logic)` → member 4.
+`server/**/network/UniversityServer.java` is shared: its `ServerSocket` belongs to member 3 and its
+`ExecutorService` policy belongs to member 4.
 
 Work on branches (`feat/...`, `fix/...`, `chore/...`), open a pull request, and never push directly
-to `main`. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+to `main`. See [`CONTRIBUTING.md`](CONTRIBUTING.md) and `.github/CODEOWNERS`.
 
 ## Documentation
 

@@ -8,7 +8,7 @@ package edu.smartuniversity.shared.operations;
  *
  * <p>Authentication: every operation except {@link #LOGIN} requires a server-side session.
  * The session token travels in the {@code sessionToken} request parameter. The skeleton does not
- * enforce this yet; see {@code TODO(logic)} in the server.</p>
+ * enforce this yet; see {@code TODO(logic)} (owner: server logic &amp; integration).</p>
  */
 public enum Operation {
     // Authentication

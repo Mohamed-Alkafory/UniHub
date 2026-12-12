@@ -10,6 +10,19 @@ in parallel without stepping on each other.
 - Update `docs/protocol.md` whenever you add or change an operation.
 - Do not commit secrets. `db.properties` and `client.properties` are git-ignored.
 
+## Team ownership
+
+| Member | Role | Owns | TODO tag |
+| --- | --- | --- | --- |
+| 1 | GUI developer | `client/**` except `client/**/network/**`: JavaFX screens, FXML, navigation, validation | `TODO(gui)` |
+| 2 | Database developer | `database/**`, `server/**/dao/**`, `server/**/connection/**` | `TODO(db)` |
+| 3 | Networking developer | `shared/protocol/**`, `server/**/network/**` (ServerSocket, connection handling), `client/**/network/**` (client Socket), connection errors and disconnects | `TODO(network)` |
+| 4 | Server logic & integration | `server/**/handlers/**`, `server/**/services/**`, `server/**/security/**`, `server/**/concurrency/**`, authentication, role checks, ExecutorService, synchronization/transactions, integration tests, CI/docs | `TODO(logic)` |
+
+`server/**/network/UniversityServer.java` is shared ownership: member 3 owns the `ServerSocket`
+accept loop, member 4 owns the `ExecutorService` policy. The authoritative reviewer list is
+`.github/CODEOWNERS`.
+
 ## Branch naming
 
 ```
@@ -68,18 +81,24 @@ A PR should be small enough to review in one sitting. If a feature spans modules
 
 ## Adding an operation
 
-1. Add the constant to `shared/operations/Operation.java`.
-2. Document it in `docs/protocol.md` (request fields, response data, errors).
-3. Add any new model to `shared/models` and teach `Codec` to read/write it.
-4. Add a server `RequestHandler` and wire it in `RequestDispatcher`.
-5. Add client networking/controller code.
-6. Add tests (a codec round-trip plus a service test where practical).
+1. **Networking** — add the constant to `shared/operations/Operation.java`.
+2. **Networking** — document it in `docs/protocol.md` (request fields, response data, errors).
+3. **Networking** — add any new model to `shared/models` and teach `Codec` to read/write it
+   (coordinate model/data changes with the database owner).
+4. **Server logic & integration** — add a server `RequestHandler` and register it in
+   `RequestDispatcher`; add session/role checks and the service call.
+5. **Database** — implement the DAO methods (taking a `Connection`) and the service transaction.
+6. **GUI** — add the controller/FXML and call `ClientNetwork.sendAsync`.
+7. **Server logic & integration** — add tests (codec round-trip plus service/integration tests) and
+   update `docs/architecture.md` if the design changes.
 
 ## Tests
 
 - Run the whole build: `mvn clean install`.
 - Run one module: `mvn -pl shared test`.
 - New behaviour needs a test where practical. Do not leave failing tests on `main`.
+- Test ownership follows the code: codec/protocol tests → networking, DAO tests → database,
+  UI tests → GUI, dispatcher/service/concurrency/integration tests → server logic & integration.
 
 ## Reporting bugs / requesting work
 

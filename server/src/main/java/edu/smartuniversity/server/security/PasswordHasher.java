@@ -10,7 +10,8 @@ import java.util.HexFormat;
  *
  * <p>The seed data stores SHA-256 hex digests, never plain passwords. This is intentionally
  * simple so the team can start; before any real deployment, switch to a slow, salted algorithm
- * such as PBKDF2, bcrypt or Argon2. See {@code TODO(logic)}.</p>
+ * such as PBKDF2, bcrypt or Argon2. See {@code TODO(logic)} (owner: server logic &amp;
+ * integration / authentication).</p>
  */
 public final class PasswordHasher {
 

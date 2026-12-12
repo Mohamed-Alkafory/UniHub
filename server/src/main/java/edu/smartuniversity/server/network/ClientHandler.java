@@ -18,6 +18,9 @@ import java.util.logging.Logger;
 /**
  * Serves one connected client: reads framed requests, dispatches them, writes framed responses,
  * and cleans up on disconnect.
+ *
+ * <p>TODO(network): enforce an idle/read timeout and refine the disconnect policy for half-open or
+ * abusive clients (owner: networking).</p>
  */
 public final class ClientHandler implements Runnable {
 

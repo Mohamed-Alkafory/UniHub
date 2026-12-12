@@ -19,6 +19,9 @@ import java.net.Socket;
  * <p>{@link #send(Request)} is synchronized because a single socket can only carry one
  * request/response exchange at a time. Callers must never invoke it on the JavaFX application
  * thread; use {@link ClientNetwork#sendAsync} instead.</p>
+ *
+ * <p>TODO(network): distinguish timeout/disconnect failures and define a reconnect/backoff policy
+ * (owner: networking).</p>
  */
 public final class ServerConnection implements Closeable {
 
