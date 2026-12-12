@@ -58,7 +58,7 @@ public final class UniversityServer implements AutoCloseable {
             running = true;
         }
 
-        LOG.info(() -> "Smart University server listening on port " + port
+        LOG.info(() -> "UniHub server listening on port " + port
                 + " (worker pool: " + poolSize + ")");
 
         while (running) {
@@ -91,7 +91,7 @@ public final class UniversityServer implements AutoCloseable {
                 executor = null;
             }
         }
-        LOG.info("Smart University server stopped");
+        LOG.info("UniHub server stopped");
     }
 
     @Override

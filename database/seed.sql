@@ -1,4 +1,4 @@
--- Smart University Management System - seed data
+-- UniHub - seed data
 -- Target: MySQL 8.0+
 --
 -- Usage (after database/schema.sql):

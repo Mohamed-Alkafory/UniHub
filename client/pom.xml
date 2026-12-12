@@ -6,12 +6,12 @@
 
     <parent>
         <groupId>edu.smartuniversity</groupId>
-        <artifactId>smart-university-management-system</artifactId>
+        <artifactId>unihub</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>client</artifactId>
-    <name>Smart University :: JavaFX Client</name>
+    <name>UniHub :: JavaFX Client</name>
     <description>JavaFX client. Depends on the shared contracts only; never on the server or the JDBC driver.</description>
 
     <dependencies>

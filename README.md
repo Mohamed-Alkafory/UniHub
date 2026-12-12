@@ -1,7 +1,8 @@
-# Smart University Management System
+# UniHub
 
-A client-server university management system built as a college team project. The JavaFX client
-talks to a Java application server over TCP sockets; the server owns all MySQL access through JDBC.
+**UniHub** is a client-server university management system built as a college team project. The
+JavaFX client talks to a Java application server over TCP sockets; the server owns all MySQL access
+through JDBC.
 
 > **Status: scaffold only.** The repository builds and runs, the network round-trip works, and every
 > operation currently returns `"Not implemented: <OPERATION>"`. Features are intentionally not

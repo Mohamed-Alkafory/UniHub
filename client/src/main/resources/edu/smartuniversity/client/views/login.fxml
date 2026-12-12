@@ -20,7 +20,7 @@
         <Insets top="40" right="40" bottom="40" left="40"/>
     </padding>
 
-    <Label text="Smart University" styleClass="app-title"/>
+    <Label text="UniHub" styleClass="app-title"/>
     <Label text="Management System" styleClass="app-subtitle"/>
 
     <TextField fx:id="usernameField" promptText="Username" maxWidth="320"/>
