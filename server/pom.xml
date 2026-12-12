@@ -6,12 +6,12 @@
 
     <parent>
         <groupId>edu.smartuniversity</groupId>
-        <artifactId>smart-university-management-system</artifactId>
+        <artifactId>unihub</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>server</artifactId>
-    <name>Smart University :: Application Server</name>
+    <name>UniHub :: Application Server</name>
     <description>TCP server: connection handling, request dispatch, services, DAO contracts and JDBC configuration.</description>
 
     <dependencies>

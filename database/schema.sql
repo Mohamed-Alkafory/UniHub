@@ -1,4 +1,4 @@
--- Smart University Management System - schema
+-- UniHub - schema
 -- Target: MySQL 8.0+
 --
 -- Usage:

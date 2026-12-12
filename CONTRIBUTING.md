@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for working on the Smart University Management System. This guide keeps four people moving
+Thanks for working on UniHub. This guide keeps four people moving
 in parallel without stepping on each other.
 
 ## Ground rules

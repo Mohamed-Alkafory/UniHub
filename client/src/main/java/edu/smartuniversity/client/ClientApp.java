@@ -34,7 +34,7 @@ public class ClientApp extends Application {
             scene.getStylesheets().add(styles.toExternalForm());
         }
 
-        stage.setTitle("Smart University Management System");
+        stage.setTitle("UniHub");
         stage.setMinWidth(460);
         stage.setMinHeight(420);
         stage.setScene(scene);
