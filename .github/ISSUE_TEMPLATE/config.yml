@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Project documentation
+    url: https://github.com/Mohamed-Alkafory/JAVA-INTEGRATED-PROJECT/blob/main/docs/requirements.md
+    about: Read the requirements and architecture docs before opening an issue.

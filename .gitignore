@@ -1,0 +1,40 @@
+# Build output
+target/
+build/
+out/
+
+# Maven
+.mvn/timing.properties
+dependency-reduced-pom.xml
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+nbproject/
+*.nbactions.xml
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Local configuration / secrets (commit only *.example files)
+db.properties
+client.properties
+application.properties
+*.env
+.env
+
+# Java crash dumps
+hs_err_pid*
+replay_pid*

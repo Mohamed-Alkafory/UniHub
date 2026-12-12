@@ -1,0 +1,4 @@
+# Copy this file to client/src/main/resources/client.properties if you need non-default settings.
+# client/src/main/resources/client.properties is git-ignored.
+server.host=localhost
+server.port=5000

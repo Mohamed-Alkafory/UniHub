@@ -1,0 +1,5 @@
+# Copy this file to server/src/main/resources/db.properties and fill in your local values.
+# server/src/main/resources/db.properties is git-ignored and must never be committed.
+db.url=jdbc:mysql://localhost:3306/smart_university?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+db.username=root
+db.password=change_me

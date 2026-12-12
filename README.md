@@ -1,0 +1,198 @@
+# Smart University Management System
+
+A client-server university management system built as a college team project. The JavaFX client
+talks to a Java application server over TCP sockets; the server owns all MySQL access through JDBC.
+
+> **Status: scaffold only.** The repository builds and runs, the network round-trip works, and every
+> operation currently returns `"Not implemented: <OPERATION>"`. Features are intentionally not
+> implemented yet so the team can build them in parallel.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Client["JavaFX client"]
+        UI["FXML views + controllers"]
+        NETC["ClientNetwork<br/>(background thread)"]
+    end
+    subgraph Server["Application server"]
+        SRV["ServerSocket<br/>ExecutorService"]
+        H["ClientHandler"]
+        D["RequestDispatcher"]
+        SVC["Services"]
+        DAO["DAOs + JDBC"]
+    end
+    DB[("MySQL 8")]
+
+    UI --> NETC
+    NETC -- "TCP + shared Codec" --> SRV
+    SRV --> H --> D --> SVC --> DAO --> DB
+```
+
+- `shared` — models, `Operation`, `Request`/`Response`, and the single `Codec`.
+- `server` — connection handling, dispatch, services, DAOs, JDBC configuration.
+- `client` — JavaFX screens and the socket client. It depends on `shared` only: no server code and
+  no JDBC driver.
+
+More detail in [`docs/architecture.md`](docs/architecture.md); the wire contract is in
+[`docs/protocol.md`](docs/protocol.md).
+
+## Features (scope)
+
+**Student** — log in/out, view and update profile, browse courses and details, register/drop a
+course, view registered courses and grades.
+
+**Instructor** — view assigned courses and class lists, view course enrollment, enter/update grades.
+
+**Administrator** — manage student/instructor accounts and courses, assign instructors, set
+capacity, view registration summaries.
+
+The optional advanced features in `docs/requirements.md` section 10 are out of scope.
+
+## Stack
+
+| Layer | Technology |
+| --- | --- |
+| Language | Java 21 |
+| UI | JavaFX 21 (FXML) |
+| Build | Maven multi-module |
+| Networking | TCP sockets, `DataInputStream` / `DataOutputStream` |
+| Database | MySQL 8+ via JDBC (`mysql-connector-j`) |
+| Tests | JUnit 5 |
+
+No frameworks: no Spring, no Hibernate.
+
+## Prerequisites
+
+- JDK 21 (`java -version` shows 21)
+- Maven 3.9+
+- MySQL 8 or newer running locally
+
+## Setup
+
+```bash
+git clone https://github.com/Mohamed-Alkafory/JAVA-INTEGRATED-PROJECT.git
+cd JAVA-INTEGRATED-PROJECT
+mvn clean install
+```
+
+### 1. Create the database
+
+```bash
+mysql -u root -p < database/schema.sql
+mysql -u root -p smart_university < database/seed.sql
+```
+
+### 2. Configure the server database connection
+
+```bash
+cp server/src/main/resources/db.properties.example server/src/main/resources/db.properties
+```
+
+Then edit `server/src/main/resources/db.properties` with your MySQL URL, user and password.
+On Windows PowerShell use `Copy-Item` instead of `cp`. **Never commit `db.properties`.**
+
+### 3. Run the server
+
+```bash
+mvn -pl server exec:java
+```
+
+The server listens on port `5000`. Override it with an argument or the `SMART_UNI_PORT`
+environment variable:
+
+```bash
+mvn -pl server exec:java -Dexec.args=5050
+```
+
+On PowerShell pass `-Dexec.args=5050` without quotes (quotes around only the value get split
+incorrectly). Alternatively set `SMART_UNI_PORT` before starting:
+
+```powershell
+$env:SMART_UNI_PORT = "5050"
+mvn -pl server exec:java
+```
+
+### 4. Run the client
+
+In a second terminal:
+
+```bash
+mvn -pl client javafx:run
+```
+
+The login window opens. Enter any credentials: the server replies with
+`Not implemented: LOGIN`, which the client shows. Point the client at another host/port with
+`-Dsmartuni.server.host=...` / `-Dsmartuni.server.port=...` or a `client.properties` file
+(see `client/src/main/resources/client.properties.example`).
+
+> If `javafx:run` cannot find JavaFX, make sure the `client` module was installed by the
+> `mvn clean install` step above, and that `JAVA_HOME` points at JDK 21.
+
+### Demo accounts (seed data)
+
+Passwords are stored only as hashes. These are the plain passwords used to generate them:
+
+| Username | Password | Role |
+| --- | --- | --- |
+| `admin` | `Admin@123` | ADMIN |
+| `instructor1` | `Instructor@123` | INSTRUCTOR |
+| `student1` | `Student@123` | STUDENT |
+| `student2` | `Student@123` | STUDENT |
+| `student3` | `Student@123` | STUDENT |
+
+`LOGIN` is not implemented in the scaffold, so these accounts become usable once `AuthService` and
+the login handler are implemented.
+
+## Project structure
+
+```
+.
+├── pom.xml                  Parent POM (Java 21, JavaFX, MySQL, JUnit)
+├── shared/                  Contracts used by both sides
+│   └── src/main/java/edu/smartuniversity/shared/
+│       ├── models/          User, Student, Instructor, Course, Enrollment, Grade, read models
+│       ├── operations/      Operation enum
+│       ├── requests/        Request
+│       ├── responses/       Response
+│       └── protocol/        Codec, ProtocolKeys
+├── server/                  Application server
+│   └── src/main/java/edu/smartuniversity/server/
+│       ├── network/         UniversityServer, ClientHandler
+│       ├── handlers/        RequestDispatcher, RequestHandler
+│       ├── services/        Business-rule interfaces (TODO)
+│       ├── concurrency/     CourseLockManager
+│       ├── dao/             DAO interfaces (take Connection)
+│       ├── connection/      DatabaseConfig, ConnectionFactory
+│       └── security/        PasswordHasher
+├── client/                  JavaFX client
+│   ├── src/main/java/edu/smartuniversity/client/
+│   │   ├── controllers/     FXML controllers
+│   │   └── network/         ClientConfig, ServerConnection, ClientNetwork
+│   └── src/main/resources/edu/smartuniversity/client/views/  FXML
+├── database/                schema.sql, seed.sql
+├── docs/                    requirements.md, protocol.md, architecture.md
+└── .github/                 ISSUE_TEMPLATE, PULL_REQUEST_TEMPLATE.md, CODEOWNERS, workflows/ci.yml
+```
+
+## Team roles (4 members)
+
+| Member | Role | Owns |
+| --- | --- | --- |
+| 1 | GUI developer | `client/**` (controllers, FXML, navigation, validation) |
+| 2 | Database developer | `database/**`, `server/dao/**`, `server/connection/**`, `server/security/**` |
+| 3 | Networking developer | `shared/protocol/**`, `server/network/**`, `server/handlers/**`, `client/network/**` |
+| 4 | Integration & testing | build/CI, `docs/**`, tests, concurrency verification, final integration |
+
+Work on branches (`feat/...`, `fix/...`, `chore/...`), open a pull request, and never push directly
+to `main`. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+## Documentation
+
+- [`docs/requirements.md`](docs/requirements.md) — project scope (source of truth)
+- [`docs/protocol.md`](docs/protocol.md) — operations, request/response fields, errors
+- [`docs/architecture.md`](docs/architecture.md) — modules, threading, transactions
+
+## License
+
+MIT — see [`LICENSE`](LICENSE).

@@ -1,0 +1,39 @@
+.login-root {
+    -fx-background-color: #f4f6fb;
+}
+
+.app-title {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f3b73;
+}
+
+.app-subtitle {
+    -fx-font-size: 14px;
+    -fx-text-fill: #5a6b8c;
+    -fx-padding: 0 0 16 0;
+}
+
+.text-field, .password-field {
+    -fx-pref-height: 38px;
+    -fx-font-size: 14px;
+}
+
+.primary-button {
+    -fx-pref-height: 40px;
+    -fx-font-size: 15px;
+    -fx-background-color: #1f3b73;
+    -fx-text-fill: white;
+}
+
+.primary-button:hover {
+    -fx-background-color: #2b4f94;
+}
+
+.status-error {
+    -fx-text-fill: #b3261e;
+}
+
+.status-info {
+    -fx-text-fill: #3b5b7a;
+}

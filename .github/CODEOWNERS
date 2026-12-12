@@ -1,0 +1,20 @@
+# CODEOWNERS
+#
+# Replace the placeholder usernames below with the real GitHub handles of the four team members.
+# Order matters: the last matching pattern wins.
+#
+# Default owner for everything.
+*                       @team-lead-username
+
+# Module owners.
+/client/                @gui-developer-username
+/shared/                @networking-developer-username
+/server/network/        @networking-developer-username
+/server/handlers/       @networking-developer-username
+/shared/protocol/       @networking-developer-username
+/server/dao/            @database-developer-username
+/server/connection/     @database-developer-username
+/server/services/       @database-developer-username
+/database/              @database-developer-username
+/docs/                  @integration-developer-username
+/.github/               @integration-developer-username
