@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="edu.smartuniversity.client.controllers.AdminUsersController"
+      spacing="12"
+      styleClass="screen">
+
+    <Label text="Accounts" styleClass="screen-title"/>
+    <Label text="Select an account to edit it, or start a new one. Username and password are set only when the account is created."
+           styleClass="screen-subtitle" wrapText="true"/>
+
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="Role filter" styleClass="field-label"/>
+        <ComboBox fx:id="roleFilter" prefWidth="160"/>
+        <Button fx:id="refreshButton" text="Refresh" onAction="#onRefresh" styleClass="secondary-button"/>
+        <ProgressIndicator fx:id="progress" prefWidth="20" prefHeight="20" visible="false"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="statusLabel" styleClass="status-info" wrapText="true"/>
+    </HBox>
+
+    <HBox spacing="16" VBox.vgrow="ALWAYS">
+        <TableView fx:id="usersTable" HBox.hgrow="ALWAYS"/>
+
+        <VBox spacing="8" prefWidth="330" styleClass="card">
+            <Label text="Account details" styleClass="section-title"/>
+            <Label text="Username" styleClass="field-label"/>
+            <TextField fx:id="usernameField" promptText="username"/>
+            <Label text="Password" styleClass="field-label"/>
+            <PasswordField fx:id="passwordField" promptText="at least 6 characters"/>
+            <Label text="Full name" styleClass="field-label"/>
+            <TextField fx:id="fullNameField" promptText="Full name"/>
+            <Label text="Email" styleClass="field-label"/>
+            <TextField fx:id="emailField" promptText="name@university.edu"/>
+            <Label text="Role" styleClass="field-label"/>
+            <ComboBox fx:id="roleBox" maxWidth="Infinity"/>
+            <Label text="Department" styleClass="field-label"/>
+            <TextField fx:id="departmentField" promptText="Department"/>
+            <Label text="Academic year" styleClass="field-label"/>
+            <TextField fx:id="academicYearField" promptText="1 - 6 (students only)"/>
+            <HBox spacing="8">
+                <Button fx:id="newButton" text="New" onAction="#onNew" styleClass="secondary-button"
+                        maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                <Button fx:id="createButton" text="Create" onAction="#onCreate" styleClass="primary-button"
+                        maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+            </HBox>
+            <Button fx:id="updateButton" text="Save changes" onAction="#onUpdate" styleClass="primary-button"
+                    maxWidth="Infinity"/>
+            <Button fx:id="deleteButton" text="Delete account" onAction="#onDelete" styleClass="danger-button"
+                    maxWidth="Infinity"/>
+        </VBox>
+    </HBox>
+</VBox>
