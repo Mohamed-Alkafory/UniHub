@@ -30,6 +30,7 @@ logs/
 
 # Local configuration / secrets (commit only *.example files)
 db.properties
+server.properties
 client.properties
 application.properties
 *.env

@@ -1,0 +1,8 @@
+# Copy this file to server/src/main/resources/server.properties to change the network settings.
+# server/src/main/resources/server.properties is git-ignored.
+# Every key is optional; the value shown is the default.
+server.port=5000
+# Worker threads = maximum number of connected clients.
+server.poolSize=16
+# A client that sends nothing for this long is disconnected.
+server.idleTimeoutSeconds=300

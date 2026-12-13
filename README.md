@@ -100,7 +100,7 @@ mvn -pl server exec:java
 ```
 
 The server listens on port `5000`. Override it with an argument or the `SMART_UNI_PORT`
-environment variable:
+environment variable (all network settings are listed in the table below):
 
 ```bash
 mvn -pl server exec:java -Dexec.args=5050
@@ -114,6 +114,21 @@ $env:SMART_UNI_PORT = "5050"
 mvn -pl server exec:java
 ```
 
+#### Server network settings
+
+Each setting is optional. Sources, strongest first: command-line argument / system property,
+environment variable, `server/src/main/resources/server.properties` (copy it from
+`server.properties.example`; git-ignored), default.
+
+| Setting | System property | `server.properties` key | Default |
+| --- | --- | --- | --- |
+| Port | `smartuni.server.port` (or argument 1, or `SMART_UNI_PORT`) | `server.port` | `5000` |
+| Worker threads = max connected clients | `smartuni.server.poolSize` | `server.poolSize` | `16` |
+| Idle timeout (seconds) | `smartuni.server.idleTimeoutSeconds` | `server.idleTimeoutSeconds` | `300` |
+
+When all workers are busy, a new client receives a "Server is busy" reply instead of hanging.
+Press `Ctrl+C` to stop the server: it disconnects every client cleanly first.
+
 ### 4. Run the client
 
 In a second terminal:
@@ -125,7 +140,9 @@ mvn -pl client javafx:run
 The login window opens. Enter any credentials: the server replies with
 `Not implemented: LOGIN`, which the client shows. Point the client at another host/port with
 `-Dsmartuni.server.host=...` / `-Dsmartuni.server.port=...` or a `client.properties` file
-(see `client/src/main/resources/client.properties.example`).
+(see `client/src/main/resources/client.properties.example`, which also lists the connect and read
+timeouts). If the server is not running, the login screen shows
+"Cannot connect to the server at localhost:5000. Make sure the server is running."
 
 > If `javafx:run` cannot find JavaFX, make sure the `client` module was installed by the
 > `mvn clean install` step above, and that `JAVA_HOME` points at JDK 21.

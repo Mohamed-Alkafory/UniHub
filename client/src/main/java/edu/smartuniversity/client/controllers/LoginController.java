@@ -1,6 +1,7 @@
 package edu.smartuniversity.client.controllers;
 
 import edu.smartuniversity.client.network.ClientNetwork;
+import edu.smartuniversity.client.network.NetworkException;
 import edu.smartuniversity.shared.responses.Response;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -58,7 +59,10 @@ public final class LoginController {
                 },
                 error -> {
                     setBusy(false);
-                    showStatus("Cannot reach the server: " + error.getMessage(), true);
+                    // NetworkException messages are already written for the user.
+                    showStatus(error instanceof NetworkException
+                            ? error.getMessage()
+                            : "Unexpected network error.", true);
                 });
     }
 

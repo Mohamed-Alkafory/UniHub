@@ -6,27 +6,37 @@ import edu.smartuniversity.shared.requests.Request;
 import edu.smartuniversity.shared.responses.Response;
 import javafx.application.Platform;
 
-import java.io.IOException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.function.Consumer;
 
 /**
- * Client-side networking facade. Every call runs on a dedicated background thread and delivers
- * its result back on the JavaFX application thread, so the UI never blocks on I/O.
+ * Client-side networking facade used by every controller.
+ *
+ * <p>Each call runs on one dedicated background thread, so the UI never waits for the network. The
+ * result (or the error) is delivered back on the JavaFX application thread, where it is safe to
+ * update the screen.</p>
  */
 public final class ClientNetwork implements AutoCloseable {
 
-    private static final ClientNetwork INSTANCE = new ClientNetwork(ClientConfig.load());
+    private static final ClientNetwork INSTANCE = new ClientNetwork(ClientConfig.load(), Platform::runLater);
 
     private final ServerConnection connection;
-    private final ExecutorService executor;
+    private final ExecutorService networkThread;
+    private final Executor uiThread;
 
-    ClientNetwork(ClientConfig config) {
-        this.connection = new ServerConnection(config.host(), config.port());
-        this.executor = Executors.newSingleThreadExecutor(runnable -> {
+    /**
+     * @param uiThread runs callbacks on the thread that owns the UI ({@code Platform::runLater} in
+     *                 the app, a direct executor in tests)
+     */
+    ClientNetwork(ClientConfig config, Executor uiThread) {
+        this.connection = new ServerConnection(config);
+        this.uiThread = uiThread;
+        this.networkThread = Executors.newSingleThreadExecutor(runnable -> {
             Thread thread = new Thread(runnable, "client-network");
             thread.setDaemon(true);
             return thread;
@@ -38,24 +48,33 @@ public final class ClientNetwork implements AutoCloseable {
     }
 
     /**
-     * Sends a request off the JavaFX thread. Exactly one of the callbacks runs, on the JavaFX
-     * application thread.
+     * Sends a request off the UI thread. Exactly one of the callbacks runs, on the UI thread.
+     * The error passed to {@code onError} is a {@link NetworkException} whose message can be shown
+     * to the user as is.
      */
     public void sendAsync(Request request, Consumer<Response> onSuccess, Consumer<Throwable> onError) {
-        CompletableFuture.supplyAsync(() -> {
-            try {
-                return connection.send(request);
-            } catch (IOException e) {
-                throw new CompletionException(e);
-            }
-        }, executor).whenComplete((response, error) -> {
+        CompletableFuture<Response> future;
+        try {
+            future = CompletableFuture.supplyAsync(() -> {
+                try {
+                    return connection.send(request);
+                } catch (NetworkException e) {
+                    throw new CompletionException(e);
+                }
+            }, networkThread);
+        } catch (RejectedExecutionException e) { // the client is closing
+            uiThread.execute(() -> onError.accept(e));
+            return;
+        }
+
+        future.whenComplete((response, error) -> {
             if (error != null) {
                 Throwable cause = error instanceof CompletionException && error.getCause() != null
                         ? error.getCause()
                         : error;
-                Platform.runLater(() -> onError.accept(cause));
+                uiThread.execute(() -> onError.accept(cause));
             } else {
-                Platform.runLater(() -> onSuccess.accept(response));
+                uiThread.execute(() -> onSuccess.accept(response));
             }
         });
     }
@@ -71,6 +90,6 @@ public final class ClientNetwork implements AutoCloseable {
     @Override
     public void close() {
         connection.close();
-        executor.shutdownNow();
+        networkThread.shutdownNow();
     }
 }

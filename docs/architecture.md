@@ -84,13 +84,24 @@ policy is server logic & integration. The reviewer list lives in `.github/CODEOW
 
 - **Server.** `UniversityServer` runs a blocking accept loop (networking) and submits each
   `ClientHandler` to a fixed-size `ExecutorService` (pool policy owned by server logic &
-  integration). A slow or disconnected client therefore cannot exhaust the JVM.
+  integration). A client keeps its worker for as long as it is connected, so the pool size is also
+  the maximum number of clients. When the pool is full the next client is answered with
+  "Server is busy" and disconnected, instead of waiting in an invisible queue.
+- **Idle clients.** Every connection has a read timeout (`server.idleTimeoutSeconds`, default 300).
+  A client that sends nothing for that long is disconnected so it cannot hold a worker forever.
+- **Shutdown.** `UniversityServer.shutdown()` stops the accept loop, closes every open client socket
+  (this wakes workers blocked in `read()`), then waits up to 3 seconds for the pool to finish.
 - **Client.** `ClientNetwork.sendAsync` submits the blocking socket exchange to a single background
   executor and delivers the result back on the JavaFX application thread via `Platform.runLater`.
   The UI is never blocked waiting for a response. The socket transport is networking; the
   controllers/FXML are GUI.
 - **One exchange at a time per socket.** `ServerConnection.send` is `synchronized`; a socket carries
   one request followed by one response.
+- **Client failures.** `ServerConnection` reports `NetworkException` with a `Kind`
+  (`CANNOT_CONNECT`, `TIMEOUT`, `CONNECTION_LOST`) and a message that is safe to show to the user.
+  The next request after a failure opens a fresh connection automatically. If a connection that was
+  opened earlier turns out to be dead (for example the server closed it for being idle), the request
+  is retried once on a new connection; timeouts are never retried.
 
 ## Concurrency and data integrity
 
