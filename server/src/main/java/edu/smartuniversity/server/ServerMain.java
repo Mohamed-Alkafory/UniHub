@@ -1,10 +1,17 @@
 package edu.smartuniversity.server;
 
 import edu.smartuniversity.server.concurrency.CourseLockManager;
+import edu.smartuniversity.server.connection.ConnectionFactory;
 import edu.smartuniversity.server.dao.CourseDao;
 import edu.smartuniversity.server.dao.EnrollmentDao;
 import edu.smartuniversity.server.dao.GradeDao;
 import edu.smartuniversity.server.dao.InstructorDao;
+import edu.smartuniversity.server.dao.JdbcCourseDao;
+import edu.smartuniversity.server.dao.JdbcEnrollmentDao;
+import edu.smartuniversity.server.dao.JdbcGradeDao;
+import edu.smartuniversity.server.dao.JdbcInstructorDao;
+import edu.smartuniversity.server.dao.JdbcStudentDao;
+import edu.smartuniversity.server.dao.JdbcUserDao;
 import edu.smartuniversity.server.dao.StudentDao;
 import edu.smartuniversity.server.dao.UserDao;
 import edu.smartuniversity.server.handlers.AssignInstructorHandler;
@@ -48,18 +55,11 @@ import edu.smartuniversity.server.services.InstructorService;
 import edu.smartuniversity.server.services.InstructorServiceImpl;
 import edu.smartuniversity.server.services.ProfileService;
 import edu.smartuniversity.server.services.ProfileServiceImpl;
-import edu.smartuniversity.shared.models.Course;
 import edu.smartuniversity.shared.models.Enrollment;
 import edu.smartuniversity.shared.models.EnrollmentStatus;
 import edu.smartuniversity.shared.models.Grade;
-import edu.smartuniversity.shared.models.Instructor;
-import edu.smartuniversity.shared.models.Student;
-import edu.smartuniversity.shared.models.User;
 import edu.smartuniversity.shared.operations.Operation;
 
-import java.sql.Connection;
-import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -84,15 +84,17 @@ public final class ServerMain {
 
         SessionStore sessions = new SessionStore();
 
-        // TODO(db): replace the Pending*Dao classes and the null connection supplier with the real
-        // JDBC DAOs and ConnectionFactory::openConnection once the database owner delivers them.
-        UserDao userDao = new PendingUserDao();
-        StudentDao studentDao = new PendingStudentDao();
-        CourseDao courseDao = new PendingCourseDao();
-        InstructorDao instructorDao = new PendingInstructorDao();
-        EnrollmentDao enrollmentDao = new PendingEnrollmentDao();
-        GradeDao gradeDao = new PendingGradeDao();
-        ConnectionProvider connections = () -> null;
+        // The database owner delivered the JDBC DAOs, so every read and write now goes to MySQL
+        // through ConnectionFactory. db.properties must exist on the server classpath (see
+        // db.properties.example).
+        ConnectionFactory connectionFactory = ConnectionFactory.fromClasspath();
+        UserDao userDao = new JdbcUserDao();
+        StudentDao studentDao = new JdbcStudentDao();
+        CourseDao courseDao = new JdbcCourseDao();
+        InstructorDao instructorDao = new JdbcInstructorDao();
+        EnrollmentDao enrollmentDao = new JdbcEnrollmentDao();
+        GradeDao gradeDao = new JdbcGradeDao();
+        ConnectionProvider connections = connectionFactory::openConnection;
 
         AuthService authService = new AuthServiceImpl(userDao, connections, sessions);
         ProfileService profileService = new ProfileServiceImpl(userDao, studentDao, connections);
@@ -166,188 +168,4 @@ public final class ServerMain {
         return Executors.newFixedThreadPool(poolSize);
     }
 
-    /*
-     * Temporary wiring until the database owner delivers the JDBC implementations of the DAO
-     * interfaces. The services and handlers above are real; only the DAOs are empty, so reads
-     * return empty results and updates report NOT_FOUND.
-     */
-
-    private static final class PendingUserDao implements UserDao {
-
-        @Override
-        public Optional<User> findById(Connection connection, int userId) {
-            return Optional.empty();
-        }
-
-        @Override
-        public Optional<User> findByUsername(Connection connection, String username) {
-            return Optional.empty();
-        }
-
-        @Override
-        public List<User> findAll(Connection connection) {
-            return List.of();
-        }
-
-        @Override
-        public int insert(Connection connection, User user) {
-            throw new UnsupportedOperationException("UserDao is not implemented yet");
-        }
-
-        @Override
-        public boolean update(Connection connection, User user) {
-            throw new UnsupportedOperationException("UserDao is not implemented yet");
-        }
-
-        @Override
-        public boolean delete(Connection connection, int userId) {
-            throw new UnsupportedOperationException("UserDao is not implemented yet");
-        }
-    }
-
-    private static final class PendingStudentDao implements StudentDao {
-
-        @Override
-        public Optional<Student> findById(Connection connection, int studentId) {
-            return Optional.empty();
-        }
-
-        @Override
-        public Optional<Student> findByUserId(Connection connection, int userId) {
-            return Optional.empty();
-        }
-
-        @Override
-        public int insert(Connection connection, Student student) {
-            throw new UnsupportedOperationException("StudentDao is not implemented yet");
-        }
-
-        @Override
-        public boolean update(Connection connection, Student student) {
-            throw new UnsupportedOperationException("StudentDao is not implemented yet");
-        }
-    }
-
-    private static final class PendingCourseDao implements CourseDao {
-
-        @Override
-        public List<Course> findAll(Connection connection) {
-            return List.of();
-        }
-
-        @Override
-        public Optional<Course> findById(Connection connection, int courseId) {
-            return Optional.empty();
-        }
-
-        @Override
-        public int insert(Connection connection, Course course) {
-            throw new UnsupportedOperationException("CourseDao is not implemented yet");
-        }
-
-        @Override
-        public boolean update(Connection connection, Course course) {
-            throw new UnsupportedOperationException("CourseDao is not implemented yet");
-        }
-
-        @Override
-        public boolean delete(Connection connection, int courseId) {
-            throw new UnsupportedOperationException("CourseDao is not implemented yet");
-        }
-
-        @Override
-        public boolean assignInstructor(Connection connection, int courseId, Integer instructorId) {
-            throw new UnsupportedOperationException("CourseDao is not implemented yet");
-        }
-
-        @Override
-        public int countActiveEnrollments(Connection connection, int courseId) {
-            return 0;
-        }
-    }
-
-    private static final class PendingInstructorDao implements InstructorDao {
-
-        @Override
-        public Optional<Instructor> findById(Connection connection, int instructorId) {
-            return Optional.empty();
-        }
-
-        @Override
-        public Optional<Instructor> findByUserId(Connection connection, int userId) {
-            return Optional.empty();
-        }
-
-        @Override
-        public int insert(Connection connection, Instructor instructor) {
-            throw new UnsupportedOperationException("InstructorDao is not implemented yet");
-        }
-
-        @Override
-        public boolean update(Connection connection, Instructor instructor) {
-            throw new UnsupportedOperationException("InstructorDao is not implemented yet");
-        }
-    }
-
-    private static final class PendingEnrollmentDao implements EnrollmentDao {
-
-        @Override
-        public boolean existsActive(Connection connection, int studentId, int courseId) {
-            return false;
-        }
-
-        @Override
-        public Optional<Enrollment> findById(Connection connection, int enrollmentId) {
-            return Optional.empty();
-        }
-
-        @Override
-        public Optional<Enrollment> findActive(Connection connection, int studentId, int courseId) {
-            return Optional.empty();
-        }
-
-        @Override
-        public List<Enrollment> findByStudent(Connection connection, int studentId) {
-            return List.of();
-        }
-
-        @Override
-        public List<Enrollment> findByCourse(Connection connection, int courseId) {
-            return List.of();
-        }
-
-        @Override
-        public int insert(Connection connection, Enrollment enrollment) {
-            throw new UnsupportedOperationException("EnrollmentDao is not implemented yet");
-        }
-
-        @Override
-        public boolean updateStatus(Connection connection, int enrollmentId,
-                                    EnrollmentStatus status) {
-            throw new UnsupportedOperationException("EnrollmentDao is not implemented yet");
-        }
-    }
-
-    private static final class PendingGradeDao implements GradeDao {
-
-        @Override
-        public Optional<Grade> findByEnrollment(Connection connection, int enrollmentId) {
-            return Optional.empty();
-        }
-
-        @Override
-        public List<Grade> findByStudent(Connection connection, int studentId) {
-            return List.of();
-        }
-
-        @Override
-        public int insert(Connection connection, Grade grade) {
-            throw new UnsupportedOperationException("GradeDao is not implemented yet");
-        }
-
-        @Override
-        public boolean update(Connection connection, Grade grade) {
-            throw new UnsupportedOperationException("GradeDao is not implemented yet");
-        }
-    }
 }
