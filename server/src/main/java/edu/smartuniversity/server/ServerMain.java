@@ -1,13 +1,28 @@
 package edu.smartuniversity.server;
 
+import edu.smartuniversity.server.dao.CourseDao;
+import edu.smartuniversity.server.dao.InstructorDao;
+import edu.smartuniversity.server.dao.StudentDao;
 import edu.smartuniversity.server.dao.UserDao;
+import edu.smartuniversity.server.handlers.GetCourseDetailsHandler;
+import edu.smartuniversity.server.handlers.GetCoursesHandler;
+import edu.smartuniversity.server.handlers.GetProfileHandler;
 import edu.smartuniversity.server.handlers.LoginHandler;
 import edu.smartuniversity.server.handlers.LogoutHandler;
 import edu.smartuniversity.server.handlers.RequestDispatcher;
+import edu.smartuniversity.server.handlers.UpdateProfileHandler;
 import edu.smartuniversity.server.network.UniversityServer;
 import edu.smartuniversity.server.security.SessionStore;
 import edu.smartuniversity.server.services.AuthService;
 import edu.smartuniversity.server.services.AuthServiceImpl;
+import edu.smartuniversity.server.services.ConnectionProvider;
+import edu.smartuniversity.server.services.CourseService;
+import edu.smartuniversity.server.services.CourseServiceImpl;
+import edu.smartuniversity.server.services.ProfileService;
+import edu.smartuniversity.server.services.ProfileServiceImpl;
+import edu.smartuniversity.shared.models.Course;
+import edu.smartuniversity.shared.models.Instructor;
+import edu.smartuniversity.shared.models.Student;
 import edu.smartuniversity.shared.models.User;
 import edu.smartuniversity.shared.operations.Operation;
 
@@ -37,12 +52,27 @@ public final class ServerMain {
                 System.getProperty("smartuni.server.poolSize", String.valueOf(DEFAULT_POOL_SIZE)));
 
         SessionStore sessions = new SessionStore();
-        // TODO(db): replace PendingUserDao and the null connection supplier with the real JDBC
-        // user DAO and ConnectionFactory::openConnection once the database owner delivers it.
-        AuthService authService = new AuthServiceImpl(new PendingUserDao(), () -> null, sessions);
+
+        // TODO(db): replace the Pending*Dao classes and the null connection supplier with the real
+        // JDBC DAOs and ConnectionFactory::openConnection once the database owner delivers them.
+        UserDao userDao = new PendingUserDao();
+        StudentDao studentDao = new PendingStudentDao();
+        CourseDao courseDao = new PendingCourseDao();
+        InstructorDao instructorDao = new PendingInstructorDao();
+        ConnectionProvider connections = () -> null;
+
+        AuthService authService = new AuthServiceImpl(userDao, connections, sessions);
+        ProfileService profileService = new ProfileServiceImpl(userDao, studentDao, connections);
+        CourseService courseService =
+                new CourseServiceImpl(courseDao, instructorDao, userDao, connections);
+
         RequestDispatcher dispatcher = new RequestDispatcher(sessions)
                 .with(Operation.LOGIN, new LoginHandler(authService))
-                .with(Operation.LOGOUT, new LogoutHandler(authService));
+                .with(Operation.LOGOUT, new LogoutHandler(authService))
+                .with(Operation.GET_PROFILE, new GetProfileHandler(profileService))
+                .with(Operation.UPDATE_PROFILE, new UpdateProfileHandler(profileService))
+                .with(Operation.GET_COURSES, new GetCoursesHandler(courseService))
+                .with(Operation.GET_COURSE_DETAILS, new GetCourseDetailsHandler(courseService));
 
         UniversityServer server = new UniversityServer(port, poolSize, dispatcher);
         Runtime.getRuntime().addShutdownHook(new Thread(server::shutdown, "server-shutdown"));
@@ -70,14 +100,12 @@ public final class ServerMain {
         return Executors.newFixedThreadPool(poolSize);
     }
 
-    /**
-     * Temporary wiring until the database owner delivers the JDBC implementation of
-     * {@link UserDao}.
-     *
-     * <p>TODO(db): replace with {@code new JdbcUserDao(...)} (or the class the database owner
-     * provides) and delete this class. Until then every login is rejected with
-     * {@code INVALID_CREDENTIALS}, which is safe but not functional.</p>
+    /*
+     * Temporary wiring until the database owner delivers the JDBC implementations of the DAO
+     * interfaces. The services and handlers above are real; only the DAOs are empty, so reads
+     * return empty results and updates report NOT_FOUND.
      */
+
     private static final class PendingUserDao implements UserDao {
 
         @Override
@@ -108,6 +136,90 @@ public final class ServerMain {
         @Override
         public boolean delete(Connection connection, int userId) {
             throw new UnsupportedOperationException("UserDao is not implemented yet");
+        }
+    }
+
+    private static final class PendingStudentDao implements StudentDao {
+
+        @Override
+        public Optional<Student> findById(Connection connection, int studentId) {
+            return Optional.empty();
+        }
+
+        @Override
+        public Optional<Student> findByUserId(Connection connection, int userId) {
+            return Optional.empty();
+        }
+
+        @Override
+        public int insert(Connection connection, Student student) {
+            throw new UnsupportedOperationException("StudentDao is not implemented yet");
+        }
+
+        @Override
+        public boolean update(Connection connection, Student student) {
+            throw new UnsupportedOperationException("StudentDao is not implemented yet");
+        }
+    }
+
+    private static final class PendingCourseDao implements CourseDao {
+
+        @Override
+        public List<Course> findAll(Connection connection) {
+            return List.of();
+        }
+
+        @Override
+        public Optional<Course> findById(Connection connection, int courseId) {
+            return Optional.empty();
+        }
+
+        @Override
+        public int insert(Connection connection, Course course) {
+            throw new UnsupportedOperationException("CourseDao is not implemented yet");
+        }
+
+        @Override
+        public boolean update(Connection connection, Course course) {
+            throw new UnsupportedOperationException("CourseDao is not implemented yet");
+        }
+
+        @Override
+        public boolean delete(Connection connection, int courseId) {
+            throw new UnsupportedOperationException("CourseDao is not implemented yet");
+        }
+
+        @Override
+        public boolean assignInstructor(Connection connection, int courseId, Integer instructorId) {
+            throw new UnsupportedOperationException("CourseDao is not implemented yet");
+        }
+
+        @Override
+        public int countActiveEnrollments(Connection connection, int courseId) {
+            return 0;
+        }
+    }
+
+    private static final class PendingInstructorDao implements InstructorDao {
+
+        @Override
+        public Optional<Instructor> findById(Connection connection, int instructorId) {
+            return Optional.empty();
+        }
+
+        @Override
+        public Optional<Instructor> findByUserId(Connection connection, int userId) {
+            return Optional.empty();
+        }
+
+        @Override
+        public int insert(Connection connection, Instructor instructor) {
+            throw new UnsupportedOperationException("InstructorDao is not implemented yet");
+        }
+
+        @Override
+        public boolean update(Connection connection, Instructor instructor) {
+            throw new UnsupportedOperationException("InstructorDao is not implemented yet");
         }
     }
 }
