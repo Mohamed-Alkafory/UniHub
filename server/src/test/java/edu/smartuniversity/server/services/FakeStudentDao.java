@@ -12,15 +12,23 @@ import java.util.Optional;
 public final class FakeStudentDao implements StudentDao {
 
     private final Map<Integer, Student> byUserId = new LinkedHashMap<>();
+    private int nextId = 1;
     private boolean updateFails;
+    private boolean insertFails;
 
     public FakeStudentDao add(Student student) {
         byUserId.put(student.userId(), student);
+        nextId = Math.max(nextId, student.studentId() + 1);
         return this;
     }
 
     public FakeStudentDao updateFails() {
         this.updateFails = true;
+        return this;
+    }
+
+    public FakeStudentDao failingInsert() {
+        this.insertFails = true;
         return this;
     }
 
@@ -38,7 +46,14 @@ public final class FakeStudentDao implements StudentDao {
 
     @Override
     public int insert(Connection connection, Student student) {
-        throw new UnsupportedOperationException("not needed by these tests");
+        if (insertFails) {
+            throw new IllegalStateException("insert failed");
+        }
+        int id = student.studentId() > 0 ? student.studentId() : nextId++;
+        byUserId.put(student.userId(), new Student(
+                id, student.userId(), student.department(), student.academicYear()));
+        nextId = Math.max(nextId, id + 1);
+        return id;
     }
 
     @Override

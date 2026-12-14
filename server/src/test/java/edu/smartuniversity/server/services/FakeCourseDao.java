@@ -16,10 +16,12 @@ public final class FakeCourseDao implements CourseDao {
 
     private final Map<Integer, Course> courses = new HashMap<>();
     private final Map<Integer, Integer> enrolled = new HashMap<>();
+    private int nextId = 1;
     private ToIntFunction<Integer> activeCounter;
 
     public FakeCourseDao add(Course course) {
         courses.put(course.courseId(), course);
+        nextId = Math.max(nextId, course.courseId() + 1);
         return this;
     }
 
@@ -46,22 +48,36 @@ public final class FakeCourseDao implements CourseDao {
 
     @Override
     public int insert(Connection connection, Course course) {
-        throw new UnsupportedOperationException("not needed by these tests");
+        int id = course.courseId() > 0 ? course.courseId() : nextId++;
+        courses.put(id, new Course(id, course.courseName(), course.description(),
+                course.capacity(), course.instructorId(), course.schedule()));
+        nextId = Math.max(nextId, id + 1);
+        return id;
     }
 
     @Override
     public boolean update(Connection connection, Course course) {
-        throw new UnsupportedOperationException("not needed by these tests");
+        if (!courses.containsKey(course.courseId())) {
+            return false;
+        }
+        courses.put(course.courseId(), course);
+        return true;
     }
 
     @Override
     public boolean delete(Connection connection, int courseId) {
-        throw new UnsupportedOperationException("not needed by these tests");
+        return courses.remove(courseId) != null;
     }
 
     @Override
     public boolean assignInstructor(Connection connection, int courseId, Integer instructorId) {
-        throw new UnsupportedOperationException("not needed by these tests");
+        Course course = courses.get(courseId);
+        if (course == null) {
+            return false;
+        }
+        courses.put(courseId, new Course(course.courseId(), course.courseName(),
+                course.description(), course.capacity(), instructorId, course.schedule()));
+        return true;
     }
 
     @Override

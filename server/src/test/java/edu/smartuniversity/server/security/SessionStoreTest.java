@@ -68,6 +68,21 @@ class SessionStoreTest {
     }
 
     @Test
+    void removeByUserIdInvalidatesEverySessionOfThatUserOnly() {
+        SessionStore store = new SessionStore();
+        Session first = store.create(user(1));
+        Session second = store.create(user(1));
+        Session other = store.create(user(2));
+
+        store.removeByUserId(1);
+
+        assertFalse(store.find(first.token()).isPresent());
+        assertFalse(store.find(second.token()).isPresent());
+        assertTrue(store.find(other.token()).isPresent());
+        assertEquals(1, store.size());
+    }
+
+    @Test
     void worksWhenManyThreadsUseItAtOnce() throws Exception {
         SessionStore store = new SessionStore();
         int threads = 8;
