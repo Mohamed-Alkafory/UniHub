@@ -11,8 +11,9 @@ import java.util.concurrent.locks.ReentrantLock;
  * plus a row lock is the authoritative guard; this manager adds an in-process guard and keeps the
  * intent obvious. See {@code docs/architecture.md}.
  *
- * <p>TODO(logic): wire {@link #lockFor(int)} into the registration service together with the
- * database transaction (owner: server logic &amp; integration).</p>
+ * <p>{@code EnrollmentServiceImpl} holds {@link #lockFor(int)} until after commit/rollback and
+ * never calls {@link #release(int)}: removing a lock another thread is about to enter could hand
+ * out two different locks for the same course. One lock per course stays in memory.</p>
  */
 public final class CourseLockManager {
 

@@ -1,14 +1,19 @@
 package edu.smartuniversity.server;
 
+import edu.smartuniversity.server.concurrency.CourseLockManager;
 import edu.smartuniversity.server.dao.CourseDao;
+import edu.smartuniversity.server.dao.EnrollmentDao;
 import edu.smartuniversity.server.dao.InstructorDao;
 import edu.smartuniversity.server.dao.StudentDao;
 import edu.smartuniversity.server.dao.UserDao;
+import edu.smartuniversity.server.handlers.DropCourseHandler;
 import edu.smartuniversity.server.handlers.GetCourseDetailsHandler;
 import edu.smartuniversity.server.handlers.GetCoursesHandler;
+import edu.smartuniversity.server.handlers.GetMyCoursesHandler;
 import edu.smartuniversity.server.handlers.GetProfileHandler;
 import edu.smartuniversity.server.handlers.LoginHandler;
 import edu.smartuniversity.server.handlers.LogoutHandler;
+import edu.smartuniversity.server.handlers.RegisterCourseHandler;
 import edu.smartuniversity.server.handlers.RequestDispatcher;
 import edu.smartuniversity.server.handlers.UpdateProfileHandler;
 import edu.smartuniversity.server.network.UniversityServer;
@@ -18,9 +23,13 @@ import edu.smartuniversity.server.services.AuthServiceImpl;
 import edu.smartuniversity.server.services.ConnectionProvider;
 import edu.smartuniversity.server.services.CourseService;
 import edu.smartuniversity.server.services.CourseServiceImpl;
+import edu.smartuniversity.server.services.EnrollmentService;
+import edu.smartuniversity.server.services.EnrollmentServiceImpl;
 import edu.smartuniversity.server.services.ProfileService;
 import edu.smartuniversity.server.services.ProfileServiceImpl;
 import edu.smartuniversity.shared.models.Course;
+import edu.smartuniversity.shared.models.Enrollment;
+import edu.smartuniversity.shared.models.EnrollmentStatus;
 import edu.smartuniversity.shared.models.Instructor;
 import edu.smartuniversity.shared.models.Student;
 import edu.smartuniversity.shared.models.User;
@@ -59,12 +68,16 @@ public final class ServerMain {
         StudentDao studentDao = new PendingStudentDao();
         CourseDao courseDao = new PendingCourseDao();
         InstructorDao instructorDao = new PendingInstructorDao();
+        EnrollmentDao enrollmentDao = new PendingEnrollmentDao();
         ConnectionProvider connections = () -> null;
 
         AuthService authService = new AuthServiceImpl(userDao, connections, sessions);
         ProfileService profileService = new ProfileServiceImpl(userDao, studentDao, connections);
         CourseService courseService =
                 new CourseServiceImpl(courseDao, instructorDao, userDao, connections);
+        EnrollmentService enrollmentService = new EnrollmentServiceImpl(
+                studentDao, courseDao, enrollmentDao, courseService,
+                new CourseLockManager(), connections);
 
         RequestDispatcher dispatcher = new RequestDispatcher(sessions)
                 .with(Operation.LOGIN, new LoginHandler(authService))
@@ -72,7 +85,10 @@ public final class ServerMain {
                 .with(Operation.GET_PROFILE, new GetProfileHandler(profileService))
                 .with(Operation.UPDATE_PROFILE, new UpdateProfileHandler(profileService))
                 .with(Operation.GET_COURSES, new GetCoursesHandler(courseService))
-                .with(Operation.GET_COURSE_DETAILS, new GetCourseDetailsHandler(courseService));
+                .with(Operation.GET_COURSE_DETAILS, new GetCourseDetailsHandler(courseService))
+                .with(Operation.REGISTER_COURSE, new RegisterCourseHandler(enrollmentService))
+                .with(Operation.DROP_COURSE, new DropCourseHandler(enrollmentService))
+                .with(Operation.GET_MY_COURSES, new GetMyCoursesHandler(enrollmentService));
 
         UniversityServer server = new UniversityServer(port, poolSize, dispatcher);
         Runtime.getRuntime().addShutdownHook(new Thread(server::shutdown, "server-shutdown"));
@@ -220,6 +236,40 @@ public final class ServerMain {
         @Override
         public boolean update(Connection connection, Instructor instructor) {
             throw new UnsupportedOperationException("InstructorDao is not implemented yet");
+        }
+    }
+
+    private static final class PendingEnrollmentDao implements EnrollmentDao {
+
+        @Override
+        public boolean existsActive(Connection connection, int studentId, int courseId) {
+            return false;
+        }
+
+        @Override
+        public Optional<Enrollment> findActive(Connection connection, int studentId, int courseId) {
+            return Optional.empty();
+        }
+
+        @Override
+        public List<Enrollment> findByStudent(Connection connection, int studentId) {
+            return List.of();
+        }
+
+        @Override
+        public List<Enrollment> findByCourse(Connection connection, int courseId) {
+            return List.of();
+        }
+
+        @Override
+        public int insert(Connection connection, Enrollment enrollment) {
+            throw new UnsupportedOperationException("EnrollmentDao is not implemented yet");
+        }
+
+        @Override
+        public boolean updateStatus(Connection connection, int enrollmentId,
+                                    EnrollmentStatus status) {
+            throw new UnsupportedOperationException("EnrollmentDao is not implemented yet");
         }
     }
 }
