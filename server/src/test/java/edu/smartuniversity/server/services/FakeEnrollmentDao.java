@@ -47,6 +47,11 @@ public final class FakeEnrollmentDao implements EnrollmentDao {
     }
 
     @Override
+    public synchronized Optional<Enrollment> findById(Connection connection, int enrollmentId) {
+        return Optional.ofNullable(byId.get(enrollmentId));
+    }
+
+    @Override
     public synchronized Optional<Enrollment> findActive(Connection connection, int studentId,
                                                         int courseId) {
         return byId.values().stream()
