@@ -48,6 +48,11 @@ public final class SessionStore {
         }
     }
 
+    /** Removes every live session that belongs to an account, e.g. after the account is deleted. */
+    public void removeByUserId(int userId) {
+        sessions.entrySet().removeIf(entry -> entry.getValue().userId() == userId);
+    }
+
     /** Visible for tests: number of active sessions. */
     public int size() {
         return sessions.size();

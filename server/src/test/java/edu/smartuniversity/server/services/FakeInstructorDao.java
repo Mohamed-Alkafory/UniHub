@@ -12,9 +12,17 @@ import java.util.Optional;
 public final class FakeInstructorDao implements InstructorDao {
 
     private final Map<Integer, Instructor> byId = new LinkedHashMap<>();
+    private int nextId = 1;
+    private boolean updateFails;
 
     public FakeInstructorDao add(Instructor instructor) {
         byId.put(instructor.instructorId(), instructor);
+        nextId = Math.max(nextId, instructor.instructorId() + 1);
+        return this;
+    }
+
+    public FakeInstructorDao updateFails() {
+        this.updateFails = true;
         return this;
     }
 
@@ -32,11 +40,18 @@ public final class FakeInstructorDao implements InstructorDao {
 
     @Override
     public int insert(Connection connection, Instructor instructor) {
-        throw new UnsupportedOperationException("not needed by these tests");
+        int id = instructor.instructorId() > 0 ? instructor.instructorId() : nextId++;
+        byId.put(id, new Instructor(id, instructor.userId(), instructor.department()));
+        nextId = Math.max(nextId, id + 1);
+        return id;
     }
 
     @Override
     public boolean update(Connection connection, Instructor instructor) {
-        throw new UnsupportedOperationException("not needed by these tests");
+        if (updateFails || !byId.containsKey(instructor.instructorId())) {
+            return false;
+        }
+        byId.put(instructor.instructorId(), instructor);
+        return true;
     }
 }

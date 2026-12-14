@@ -7,6 +7,11 @@ import edu.smartuniversity.server.dao.GradeDao;
 import edu.smartuniversity.server.dao.InstructorDao;
 import edu.smartuniversity.server.dao.StudentDao;
 import edu.smartuniversity.server.dao.UserDao;
+import edu.smartuniversity.server.handlers.AssignInstructorHandler;
+import edu.smartuniversity.server.handlers.CreateCourseHandler;
+import edu.smartuniversity.server.handlers.CreateUserHandler;
+import edu.smartuniversity.server.handlers.DeleteCourseHandler;
+import edu.smartuniversity.server.handlers.DeleteUserHandler;
 import edu.smartuniversity.server.handlers.DropCourseHandler;
 import edu.smartuniversity.server.handlers.GetAssignedCoursesHandler;
 import edu.smartuniversity.server.handlers.GetClassListHandler;
@@ -15,15 +20,21 @@ import edu.smartuniversity.server.handlers.GetCourseEnrollmentHandler;
 import edu.smartuniversity.server.handlers.GetCoursesHandler;
 import edu.smartuniversity.server.handlers.GetMyCoursesHandler;
 import edu.smartuniversity.server.handlers.GetProfileHandler;
+import edu.smartuniversity.server.handlers.GetRegistrationSummaryHandler;
+import edu.smartuniversity.server.handlers.GetUsersHandler;
 import edu.smartuniversity.server.handlers.LoginHandler;
 import edu.smartuniversity.server.handlers.LogoutHandler;
 import edu.smartuniversity.server.handlers.RegisterCourseHandler;
 import edu.smartuniversity.server.handlers.RequestDispatcher;
+import edu.smartuniversity.server.handlers.UpdateCourseHandler;
 import edu.smartuniversity.server.handlers.UpdateGradeHandler;
 import edu.smartuniversity.server.handlers.UpdateProfileHandler;
+import edu.smartuniversity.server.handlers.UpdateUserHandler;
 import edu.smartuniversity.server.handlers.ViewGradesHandler;
 import edu.smartuniversity.server.network.UniversityServer;
 import edu.smartuniversity.server.security.SessionStore;
+import edu.smartuniversity.server.services.AdminService;
+import edu.smartuniversity.server.services.AdminServiceImpl;
 import edu.smartuniversity.server.services.AuthService;
 import edu.smartuniversity.server.services.AuthServiceImpl;
 import edu.smartuniversity.server.services.ConnectionProvider;
@@ -87,14 +98,18 @@ public final class ServerMain {
         ProfileService profileService = new ProfileServiceImpl(userDao, studentDao, connections);
         CourseService courseService =
                 new CourseServiceImpl(courseDao, instructorDao, userDao, connections);
+        CourseLockManager lockManager = new CourseLockManager();
         EnrollmentService enrollmentService = new EnrollmentServiceImpl(
                 studentDao, courseDao, enrollmentDao, courseService,
-                new CourseLockManager(), connections);
+                lockManager, connections);
         GradeService gradeService = new GradeServiceImpl(
                 studentDao, courseDao, enrollmentDao, gradeDao, instructorDao, connections);
         InstructorService instructorService = new InstructorServiceImpl(
                 instructorDao, courseDao, studentDao, userDao, enrollmentDao, gradeDao,
                 courseService, connections);
+        AdminService adminService = new AdminServiceImpl(
+                userDao, studentDao, instructorDao, courseDao, courseService,
+                lockManager, sessions, connections);
 
         RequestDispatcher dispatcher = new RequestDispatcher(sessions)
                 .with(Operation.LOGIN, new LoginHandler(authService))
@@ -112,7 +127,18 @@ public final class ServerMain {
                 .with(Operation.GET_CLASS_LIST, new GetClassListHandler(instructorService))
                 .with(Operation.GET_COURSE_ENROLLMENT,
                         new GetCourseEnrollmentHandler(instructorService))
-                .with(Operation.UPDATE_GRADE, new UpdateGradeHandler(gradeService));
+                .with(Operation.UPDATE_GRADE, new UpdateGradeHandler(gradeService))
+                .with(Operation.GET_USERS, new GetUsersHandler(adminService))
+                .with(Operation.CREATE_USER, new CreateUserHandler(adminService))
+                .with(Operation.UPDATE_USER, new UpdateUserHandler(adminService))
+                .with(Operation.DELETE_USER, new DeleteUserHandler(adminService))
+                .with(Operation.CREATE_COURSE, new CreateCourseHandler(adminService))
+                .with(Operation.UPDATE_COURSE, new UpdateCourseHandler(adminService))
+                .with(Operation.DELETE_COURSE, new DeleteCourseHandler(adminService))
+                .with(Operation.ASSIGN_INSTRUCTOR,
+                        new AssignInstructorHandler(adminService))
+                .with(Operation.GET_REGISTRATION_SUMMARY,
+                        new GetRegistrationSummaryHandler(adminService));
 
         UniversityServer server = new UniversityServer(port, poolSize, dispatcher);
         Runtime.getRuntime().addShutdownHook(new Thread(server::shutdown, "server-shutdown"));
