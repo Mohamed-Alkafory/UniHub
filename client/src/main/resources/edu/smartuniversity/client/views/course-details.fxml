@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="edu.smartuniversity.client.controllers.CourseDetailsController"
+      spacing="14"
+      styleClass="screen">
+
+    <Label fx:id="titleLabel" text="Course details" styleClass="screen-title"/>
+
+    <VBox spacing="8" styleClass="card">
+        <HBox spacing="10">
+            <Label text="Course ID" styleClass="field-label" minWidth="130"/>
+            <Label fx:id="idValue" styleClass="value"/>
+        </HBox>
+        <HBox spacing="10">
+            <Label text="Instructor" styleClass="field-label" minWidth="130"/>
+            <Label fx:id="instructorValue" styleClass="value"/>
+        </HBox>
+        <HBox spacing="10">
+            <Label text="Schedule" styleClass="field-label" minWidth="130"/>
+            <Label fx:id="scheduleValue" styleClass="value"/>
+        </HBox>
+        <HBox spacing="10">
+            <Label text="Capacity" styleClass="field-label" minWidth="130"/>
+            <Label fx:id="capacityValue" styleClass="value"/>
+        </HBox>
+        <HBox spacing="10">
+            <Label text="Enrolled" styleClass="field-label" minWidth="130"/>
+            <Label fx:id="enrolledValue" styleClass="value"/>
+        </HBox>
+        <HBox spacing="10">
+            <Label text="Seats" styleClass="field-label" minWidth="130"/>
+            <Label fx:id="availableValue" styleClass="value"/>
+        </HBox>
+    </VBox>
+
+    <Label text="Description" styleClass="section-title"/>
+    <TextArea fx:id="descriptionArea" editable="false" wrapText="true" prefRowCount="5" maxHeight="180"/>
+
+    <HBox spacing="10">
+        <Button fx:id="registerButton" text="Register for this course" onAction="#onRegister"
+                styleClass="primary-button"/>
+        <Button text="Back to courses" onAction="#onBack" styleClass="secondary-button"/>
+    </HBox>
+
+    <Label fx:id="statusLabel" wrapText="true" styleClass="status-info"/>
+</VBox>

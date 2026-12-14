@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="edu.smartuniversity.client.controllers.CourseEnrollmentController"
+      spacing="12"
+      styleClass="screen">
+
+    <Label fx:id="titleLabel" text="Enrollment" styleClass="screen-title"/>
+
+    <VBox spacing="6" styleClass="card">
+        <HBox spacing="10">
+            <Label text="Instructor" styleClass="field-label" minWidth="130"/>
+            <Label fx:id="instructorValue" styleClass="value"/>
+        </HBox>
+        <HBox spacing="10">
+            <Label text="Schedule" styleClass="field-label" minWidth="130"/>
+            <Label fx:id="scheduleValue" styleClass="value"/>
+        </HBox>
+        <HBox spacing="10">
+            <Label text="Seats" styleClass="field-label" minWidth="130"/>
+            <Label fx:id="seatsValue" styleClass="value"/>
+        </HBox>
+    </VBox>
+
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Button fx:id="refreshButton" text="Refresh" onAction="#onRefresh" styleClass="secondary-button"/>
+        <ProgressIndicator fx:id="progress" prefWidth="20" prefHeight="20" visible="false"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="statusLabel" styleClass="muted"/>
+    </HBox>
+
+    <TableView fx:id="studentsTable" VBox.vgrow="ALWAYS"/>
+
+    <HBox spacing="10">
+        <Button text="Back to my courses" onAction="#onBack" styleClass="secondary-button"/>
+    </HBox>
+</VBox>

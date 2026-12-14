@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="edu.smartuniversity.client.controllers.CourseListController"
+      spacing="12"
+      styleClass="screen">
+
+    <Label text="Available courses" styleClass="screen-title"/>
+    <Label text="Type to filter the list, or press Search to ask the server." styleClass="screen-subtitle"/>
+
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <TextField fx:id="searchField" promptText="Course, instructor or schedule" prefWidth="320"
+                   onAction="#onSearch"/>
+        <Button fx:id="searchButton" text="Search" onAction="#onSearch" styleClass="secondary-button"/>
+        <Button fx:id="refreshButton" text="Refresh" onAction="#onRefresh" styleClass="secondary-button"/>
+        <ProgressIndicator fx:id="progress" prefWidth="20" prefHeight="20" visible="false"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="countLabel" styleClass="muted"/>
+    </HBox>
+
+    <TableView fx:id="coursesTable" VBox.vgrow="ALWAYS"/>
+
+    <HBox spacing="10">
+        <Button fx:id="detailsButton" text="Course details" onAction="#onDetails" styleClass="secondary-button"/>
+        <Button fx:id="registerButton" text="Register" onAction="#onRegister" styleClass="primary-button"/>
+    </HBox>
+</VBox>
