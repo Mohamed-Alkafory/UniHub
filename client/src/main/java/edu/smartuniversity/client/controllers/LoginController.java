@@ -2,10 +2,10 @@ package edu.smartuniversity.client.controllers;
 
 import edu.smartuniversity.client.network.ClientNetwork;
 import edu.smartuniversity.client.network.NetworkException;
+import edu.smartuniversity.shared.protocol.ProtocolKeys;
 import edu.smartuniversity.shared.responses.Response;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
@@ -72,14 +72,28 @@ public final class LoginController {
             return;
         }
 
-        // TODO(gui): store the session token, read the user's role from the response, and open the
-        // matching dashboard (student, instructor or administrator).
-        showStatus(response.message(), false);
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Signed in");
-        alert.setHeaderText(null);
-        alert.setContentText("Login succeeded. Dashboards are not implemented yet.");
-        alert.showAndWait();
+        try {
+            Object tokenObj = response.get(ProtocolKeys.SESSION_TOKEN);
+            Object summaryObj = response.get(ProtocolKeys.USER_SUMMARY);
+            String token = tokenObj != null ? tokenObj.toString() : null;
+            if (token == null || token.isBlank()) {
+                showStatus("Invalid login response (missing session).", true);
+                return;
+            }
+            String username = "";
+            String fullName = "";
+            String role = "";
+            if (summaryObj instanceof edu.smartuniversity.shared.models.UserSummary us) {
+                username = us.username();
+                fullName = us.fullName();
+                role = us.role() != null ? us.role().name() : "";
+            }
+            edu.smartuniversity.client.session.Session.getInstance().set(token, username, fullName, role);
+            javafx.stage.Stage stage = (javafx.stage.Stage) loginButton.getScene().getWindow();
+            edu.smartuniversity.client.util.SceneNavigator.goTo(stage, "courses.fxml");
+        } catch (Exception e) {
+            showStatus("Login OK, but failed to open next screen: " + e.getMessage(), true);
+        }
     }
 
     private void setBusy(boolean busy) {

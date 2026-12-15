@@ -87,6 +87,11 @@ public final class ClientNetwork implements AutoCloseable {
                 ProtocolKeys.PASSWORD, password), onSuccess, onError);
     }
 
+    public void getCourses(String sessionToken, Consumer<Response> onSuccess, Consumer<Throwable> onError) {
+        sendAsync(Request.request(Operation.GET_COURSES,
+                ProtocolKeys.SESSION_TOKEN, sessionToken), onSuccess, onError);
+    }
+
     @Override
     public void close() {
         connection.close();
