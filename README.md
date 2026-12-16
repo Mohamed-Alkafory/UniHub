@@ -1,84 +1,53 @@
 # UniHub
 
-**UniHub** is a client-server university management system built as a college team project. The
-JavaFX client talks to a Java application server over TCP sockets; the server owns all MySQL access
-through JDBC.
-
-> **Status: implemented.** All 23 protocol operations (authentication, student, instructor and
-> administrator features) are wired through the TCP server to MySQL via JDBC. The client talks to
-> the server through the shared binary protocol; passwords are stored and checked as SHA-256
-> hashes, and sessions are required for every operation except `LOGIN`.
+**UniHub** is a Smart University Management System and college team project. A JavaFX client
+talks to a separate Java application server over TCP sockets; only the server talks to MySQL
+through JDBC. It covers students, instructors and administrators.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    subgraph Client["JavaFX client"]
-        UI["FXML views + controllers"]
-        NETC["ClientNetwork<br/>(background thread)"]
-    end
-    subgraph Server["Application server"]
-        SRV["ServerSocket<br/>ExecutorService"]
-        H["ClientHandler"]
-        D["RequestDispatcher"]
-        SVC["Services"]
-        DAO["DAOs + JDBC"]
-    end
-    DB[("MySQL 8")]
-
-    UI --> NETC
-    NETC -- "TCP + shared Codec" --> SRV
-    SRV --> H --> D --> SVC --> DAO --> DB
+    UI["JavaFX views + controllers"] --> NETC["ClientNetwork<br/>(background thread)"]
+    NETC -- "TCP socket + shared Codec" --> SRV["ServerSocket + ExecutorService"]
+    SRV --> H["ClientHandler"] --> D["RequestDispatcher"] --> SVC["Services"] --> DAO["JDBC DAOs"] --> DB[("MySQL")]
 ```
 
-- `shared` — models, `Operation`, `Request`/`Response`, and the single `Codec`.
-- `server` — connection handling, dispatch, services, DAOs, JDBC configuration.
-- `client` — JavaFX screens and the socket client. It depends on `shared` only: no server code and
-  no JDBC driver.
+- `shared` — models, `Operation`, `Request`/`Response`, `Codec`, `ProtocolKeys`. No dependencies.
+- `server` — TCP connections, request dispatch, session/role checks, services, DAOs, MySQL config.
+- `client` — JavaFX screens/controllers and the socket client. Depends on `shared` only; it never
+  imports server code or the JDBC driver.
 
-More detail in [`docs/architecture.md`](docs/architecture.md); the wire contract is in
-[`docs/protocol.md`](docs/protocol.md).
+Details: [`docs/architecture.md`](docs/architecture.md) and [`docs/protocol.md`](docs/protocol.md).
 
-## Features (scope)
+## Features
 
-**Student** — log in/out, view and update profile, browse courses and details, register/drop a
-course, view registered courses and grades.
+- **Student** — log in/out, view and update profile, browse/search courses and course details,
+  register for or drop a course, view registered courses and grades.
+- **Instructor** — view assigned courses, class lists and course enrollment, enter/update grades.
+- **Administrator** — create/edit/delete accounts, create/update/delete courses, assign
+  instructors, set capacity, view registration summaries.
+- The optional features in `docs/requirements.md` section 10 are out of scope.
 
-**Instructor** — view assigned courses and class lists, view course enrollment, enter/update grades.
+Stack: Java 21, JavaFX 21 (FXML), Maven multi-module, TCP sockets with
+`DataInputStream`/`DataOutputStream` and a shared binary `Codec`, MySQL 8+ via JDBC, JUnit 5.
+No Spring or Hibernate.
 
-**Administrator** — manage student/instructor accounts and courses, assign instructors, set
-capacity, view registration summaries.
+## Requirements
 
-The optional advanced features in `docs/requirements.md` section 10 are out of scope.
-
-## Stack
-
-| Layer | Technology |
-| --- | --- |
-| Language | Java 21 |
-| UI | JavaFX 21 (FXML) |
-| Build | Maven multi-module |
-| Networking | TCP sockets, `DataInputStream` / `DataOutputStream` |
-| Database | MySQL 8+ via JDBC (`mysql-connector-j`) |
-| Tests | JUnit 5 |
-
-No frameworks: no Spring, no Hibernate.
-
-## Prerequisites
-
-- JDK 21 (`java -version` shows 21)
+- JDK 21
 - Maven 3.9+
 - MySQL 8 or newer running locally
 
 ## Setup
 
 ```bash
-git clone https://github.com/Mohamed-Alkafory/JAVA-INTEGRATED-PROJECT.git
-cd JAVA-INTEGRATED-PROJECT
+git clone https://github.com/Mohamed-Alkafory/UniHub.git
+cd UniHub
 mvn clean install
 ```
 
-### 1. Create the database
+### 1. Create and seed the database
 
 ```bash
 mysql -u root -p < database/schema.sql
@@ -91,65 +60,59 @@ mysql -u root -p smart_university < database/seed.sql
 cp server/src/main/resources/db.properties.example server/src/main/resources/db.properties
 ```
 
-Then edit `server/src/main/resources/db.properties` with your MySQL URL, user and password.
-On Windows PowerShell use `Copy-Item` instead of `cp`. **Never commit `db.properties`.**
+Edit `server/src/main/resources/db.properties` with your MySQL URL, username and password.
+On Windows PowerShell use `Copy-Item`. `db.properties` is git-ignored; **never commit it**.
 
-### 3. Run the server
+## Run
+
+Open two terminals in the project root.
+
+**Terminal 1 — server:**
 
 ```bash
 mvn -pl server exec:java
 ```
 
-The server listens on port `5000`. Override it with an argument or the `SMART_UNI_PORT`
-environment variable (all network settings are listed in the table below):
+The server listens on port `5000`. Choose another port with an argument, environment variable or
+system property:
 
 ```bash
 mvn -pl server exec:java -Dexec.args=5050
 ```
 
-On PowerShell pass `-Dexec.args=5050` without quotes (quotes around only the value get split
-incorrectly). Alternatively set `SMART_UNI_PORT` before starting:
-
 ```powershell
-$env:SMART_UNI_PORT = "5050"
-mvn -pl server exec:java
+$env:SMART_UNI_PORT = "5050"; mvn -pl server exec:java
 ```
 
-#### Server network settings
+Optional server settings (see `server.properties.example` and `ServerConfig`):
 
-Each setting is optional. Sources, strongest first: command-line argument / system property,
-environment variable, `server/src/main/resources/server.properties` (copy it from
-`server.properties.example`; git-ignored), default.
-
-| Setting | System property | `server.properties` key | Default |
+| Setting | System property | Environment / file | Default |
 | --- | --- | --- | --- |
-| Port | `smartuni.server.port` (or argument 1, or `SMART_UNI_PORT`) | `server.port` | `5000` |
-| Worker threads = max connected clients | `smartuni.server.poolSize` | `server.poolSize` | `16` |
+| Port | `smartuni.server.port` | argument, `SMART_UNI_PORT`, `server.port` | `5000` |
+| Worker threads = max clients | `smartuni.server.poolSize` | `server.poolSize` | `16` |
 | Idle timeout (seconds) | `smartuni.server.idleTimeoutSeconds` | `server.idleTimeoutSeconds` | `300` |
 
-When all workers are busy, a new client receives a "Server is busy" reply instead of hanging.
-Press `Ctrl+C` to stop the server: it disconnects every client cleanly first.
+When all workers are busy, an extra client gets a "Server is busy" reply. `Ctrl+C` shuts the
+server down cleanly.
 
-### 4. Run the client
-
-In a second terminal:
+**Terminal 2 — client:**
 
 ```bash
 mvn -pl client javafx:run
 ```
 
-The login window opens. Sign in with one of the demo accounts below. Point the client at another
-host/port with `-Dsmartuni.server.host=...` / `-Dsmartuni.server.port=...` or a `client.properties`
-file (see `client/src/main/resources/client.properties.example`, which also lists the connect and
-read timeouts). If the server is not running, the login screen shows
-"Cannot connect to the server at localhost:5000. Make sure the server is running."
+The login window opens. To point the client at another host/port, use
+`-Dsmartuni.server.host=...` / `-Dsmartuni.server.port=...` or copy
+`client/src/main/resources/client.properties.example` to `client.properties`. If the server is
+not running, the login screen shows a connection error.
 
-> If `javafx:run` cannot find JavaFX, make sure the `client` module was installed by the
-> `mvn clean install` step above, and that `JAVA_HOME` points at JDK 21.
+Run the tests with:
 
-### Demo accounts (seed data)
+```bash
+mvn test
+```
 
-Passwords are stored only as hashes. These are the plain passwords used to generate them:
+## Demo accounts (seed data)
 
 | Username | Password | Role |
 | --- | --- | --- |
@@ -159,64 +122,65 @@ Passwords are stored only as hashes. These are the plain passwords used to gener
 | `student2` | `Student@123` | STUDENT |
 | `student3` | `Student@123` | STUDENT |
 
-These accounts are inserted by `database/seed.sql` and are ready to use once the database has been
-created and seeded as described above. The seed also contains three courses and two enrollments;
-`Database Systems` has capacity 2 so the last-seat rule can be demonstrated.
+The seed contains three courses and two enrollments; `Database Systems` has capacity 2 so the
+last-seat rule can be demonstrated. Passwords are stored only as SHA-256 hashes.
 
 ## Project structure
 
-```
-.
-├── pom.xml                  Parent POM (Java 21, JavaFX, MySQL, JUnit)
-├── shared/                  Contracts used by both sides
-│   └── src/main/java/edu/smartuniversity/shared/
-│       ├── models/          User, Student, Instructor, Course, Enrollment, Grade, read models
-│       ├── operations/      Operation enum
-│       ├── requests/        Request
-│       ├── responses/       Response
-│       └── protocol/        Codec, ProtocolKeys
-├── server/                  Application server
-│   └── src/main/java/edu/smartuniversity/server/
-│       ├── network/         UniversityServer, ClientHandler, ServerConfig
-│       ├── handlers/        RequestDispatcher, RequestHandler and operation handlers
-│       ├── services/        Service interfaces and implementations
-│       ├── concurrency/     CourseLockManager
-│       ├── dao/             DAO interfaces and JDBC DAO implementations
-│       ├── connection/      DatabaseConfig, ConnectionFactory
-│       └── security/        PasswordHasher, Session, SessionStore
-├── client/                  JavaFX client
-│   ├── src/main/java/edu/smartuniversity/client/
-│   │   ├── controllers/     FXML controllers
-│   │   ├── api/             ApiClient, Responses
-│   │   ├── ui/              AppNavigator, Session, Validation
-│   │   └── network/         ClientConfig, ServerConnection, ClientNetwork
-│   └── src/main/resources/edu/smartuniversity/client/views/  FXML
-├── database/                schema.sql, seed.sql
-├── docs/                    requirements.md, protocol.md, architecture.md
-└── .github/                 ISSUE_TEMPLATE, PULL_REQUEST_TEMPLATE.md, CODEOWNERS, workflows/ci.yml
+```text
+pom.xml                  Parent POM (Java 21, JavaFX, MySQL, JUnit)
+shared/                  Models, Operation, Request/Response, Codec, ProtocolKeys
+server/
+  src/main/java/edu/smartuniversity/server/
+    ServerMain.java      Wiring of services, handlers and server
+    network/             UniversityServer, ClientHandler, ServerConfig
+    handlers/            RequestDispatcher, RequestHandler and one handler per operation
+    services/            Business rules and transactions
+    concurrency/         CourseLockManager
+    dao/                 DAO interfaces and JDBC implementations
+    connection/          DatabaseConfig, ConnectionFactory
+    security/            PasswordHasher, Session, SessionStore
+client/
+  src/main/java/edu/smartuniversity/client/
+    ClientApp.java       JavaFX entry point
+    controllers/         FXML controllers
+    api/                 ApiClient, Responses
+    ui/                  AppNavigator, Session, Validation, Dialogs, Format, Tables
+    network/             ClientConfig, ServerConnection, ClientNetwork, NetworkException
+  src/main/resources/edu/smartuniversity/client/views/   FXML views
+database/                schema.sql, seed.sql
+docs/                    requirements.md, protocol.md, architecture.md
+.github/                 issue/PR templates, CODEOWNERS, CI workflow
 ```
 
 ## Team roles (4 members)
 
 | Member | Role | Owns |
 | --- | --- | --- |
-| 1 | GUI developer | `client/**` except `client/**/network/**` — JavaFX screens, FXML, navigation, input validation, user feedback |
-| 2 | Database developer | `database/**`, `server/**/dao/**`, `server/**/connection/**` — schema, SQL scripts, JDBC, data integrity |
-| 3 | Networking developer | `shared/protocol/**`, `server/**/network/**` (ServerSocket, connection handling), `client/**/network/**` (client Socket) — codec/protocol, connection errors and disconnects |
-| 4 | Server logic & integration (project lead) | `server/**/handlers/**`, `server/**/services/**`, `server/**/security/**`, `server/**/concurrency/**` — request dispatcher and handlers, services, authentication, role checks, ExecutorService, synchronization and transactions, integration tests, CI/docs |
+| 1 | GUI developer | `client/**` except `client/**/network/**` — FXML screens, controllers, navigation, validation, user feedback |
+| 2 | Database developer | `database/**`, `server/**/dao/**`, `server/**/connection/**` — schema, SQL, JDBC, data integrity |
+| 3 | Networking developer | `shared/protocol/**`, `server/**/network/**` (socket lifecycle), `client/**/network/**` — protocol, codec, connection errors/disconnects |
+| 4 | Server logic & integration | `server/**/handlers/**`, `server/**/services/**`, `server/**/security/**`, `server/**/concurrency/**` — dispatch, services, authentication, roles, executor policy, synchronization/transactions, integration tests, CI/docs |
 
-TODO tags map directly to owners: `TODO(gui)` → member 1, `TODO(db)` → member 2,
-`TODO(network)` → member 3, `TODO(logic)` → member 4.
-`server/**/network/UniversityServer.java` is shared: its `ServerSocket` belongs to member 3 and its
-`ExecutorService` policy belongs to member 4.
+`UniversityServer` is shared: its `ServerSocket`/accept loop belongs to member 3 and its
+`ExecutorService` policy belongs to member 4. Work on `feat/`, `fix/` or `chore/` branches and
+open a pull request; never push directly to `main`.
 
-Work on branches (`feat/...`, `fix/...`, `chore/...`), open a pull request, and never push directly
-to `main`. See [`CONTRIBUTING.md`](CONTRIBUTING.md) and `.github/CODEOWNERS`.
+## Known limitations
+
+- Passwords use unsalted SHA-256 (appropriate for this course scope, not production).
+- Sessions are in-memory UUID tokens with no expiry; a server restart signs everyone out.
+- The last-seat guard is a per-course in-process lock plus a transaction; there is no
+  `SELECT ... FOR UPDATE` row lock, so it relies on a single server instance.
+- The admin course screen's instructor picker sends `userId`, while `ASSIGN_INSTRUCTOR` expects
+  `instructors.instructor_id`; assigning an instructor from the GUI therefore fails with
+  `Instructor not found` when those ids differ (including the seed data).
 
 ## Documentation
 
 - [`docs/requirements.md`](docs/requirements.md) — project scope (source of truth)
-- [`docs/protocol.md`](docs/protocol.md) — operations, request/response fields, errors
+- [`docs/protocol.md`](docs/protocol.md) — operations, fields and errors (some notes are stale;
+  the implemented code and `ProtocolKeys` are authoritative)
 - [`docs/architecture.md`](docs/architecture.md) — modules, threading, transactions
 
 ## License
