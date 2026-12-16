@@ -178,9 +178,7 @@ public final class CourseListController {
             return true;
         }
         String needle = text.trim().toLowerCase();
-        return contains(course.courseName(), needle)
-                || contains(course.instructorName(), needle)
-                || contains(course.schedule(), needle);
+        return contains(course.courseName(), needle);
     }
 
     private static boolean contains(String value, String needle) {
