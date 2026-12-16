@@ -76,6 +76,16 @@ class AdminServiceImplTest {
     }
 
     @Test
+    void listInstructorsReturnsProfilesAndHonorsTheRoleFilter() throws Exception {
+        Instructor expected = new Instructor(INSTRUCTOR_ID, INSTRUCTOR_USER, "CS");
+
+        assertEquals(List.of(expected), service.listInstructors(null));
+        assertEquals(List.of(expected), service.listInstructors(Role.INSTRUCTOR));
+        assertTrue(service.listInstructors(Role.STUDENT).isEmpty());
+        assertTrue(service.listInstructors(Role.ADMIN).isEmpty());
+    }
+
+    @Test
     void createStudentHashesThePasswordAndInsertsBothRows() throws Exception {
         UserSummary created = service.createUser("new.student", "secret1", "New Student",
                 "new@uni.edu", Role.STUDENT, "IS", 1);

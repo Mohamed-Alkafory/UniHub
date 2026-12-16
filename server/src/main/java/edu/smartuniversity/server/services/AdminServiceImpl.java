@@ -73,6 +73,26 @@ public final class AdminServiceImpl implements AdminService {
     }
 
     @Override
+    public List<Instructor> listInstructors(Role role) throws ServiceException {
+        if (role != null && role != Role.INSTRUCTOR) {
+            return List.of();
+        }
+        try (Connection connection = connections.open()) {
+            List<Instructor> instructors = new ArrayList<>();
+            for (User user : userDao.findAll(connection)) {
+                if (user.role() == Role.INSTRUCTOR) {
+                    instructorDao.findByUserId(connection, user.userId())
+                            .ifPresent(instructors::add);
+                }
+            }
+            return instructors;
+        } catch (SQLException e) {
+            throw new ServiceException(
+                    "Could not load the instructors.", ServiceException.INTERNAL_ERROR, e);
+        }
+    }
+
+    @Override
     public UserSummary createUser(String username, String plainPassword, String fullName,
                                   String email, Role role, String department, Integer academicYear)
             throws ServiceException {
