@@ -100,6 +100,9 @@ public final class AdminServiceImpl implements AdminService {
         String cleanFullName = trimToNull(fullName);
         String cleanEmail = trimToNull(email);
         String cleanDepartment = trimToNull(department);
+        if (role == Role.ADMIN) {
+            throw invalidRequest("Only student and instructor accounts can be created.");
+        }
         validateAccount(cleanUsername, cleanFullName, cleanEmail, role, cleanDepartment,
                 academicYear);
         if (plainPassword == null || plainPassword.isBlank()) {
@@ -216,8 +219,12 @@ public final class AdminServiceImpl implements AdminService {
         try (Connection connection = connections.open()) {
             connection.setAutoCommit(false);
             try {
-                if (userDao.findById(connection, userId).isEmpty()) {
-                    throw new ServiceException("User not found.", "NOT_FOUND");
+                User user = userDao.findById(connection, userId)
+                        .orElseThrow(() -> new ServiceException(
+                                "User not found.", "NOT_FOUND"));
+                if (user.role() == Role.ADMIN) {
+                    throw new ServiceException(
+                            "Administrator accounts cannot be deleted.", "FORBIDDEN");
                 }
                 if (!userDao.delete(connection, userId)) {
                     throw new ServiceException("User not found.", "NOT_FOUND");

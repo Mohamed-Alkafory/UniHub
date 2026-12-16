@@ -172,9 +172,6 @@ open a pull request; never push directly to `main`.
 - Sessions are in-memory UUID tokens with no expiry; a server restart signs everyone out.
 - The last-seat guard is a per-course in-process lock plus a transaction; there is no
   `SELECT ... FOR UPDATE` row lock, so it relies on a single server instance.
-- The admin course screen's instructor picker sends `userId`, while `ASSIGN_INSTRUCTOR` expects
-  `instructors.instructor_id`; assigning an instructor from the GUI therefore fails with
-  `Instructor not found` when those ids differ (including the seed data).
 
 ## Documentation
 

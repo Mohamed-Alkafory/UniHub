@@ -99,7 +99,7 @@ public final class AdminUsersController {
         usersTable.setPlaceholder(new Label("No accounts to show."));
         usersTable.getSelectionModel().selectedItemProperty().addListener((obs, old, user) -> select(user));
 
-        roleBox.getItems().setAll(Role.values());
+        roleBox.getItems().setAll(Role.STUDENT, Role.INSTRUCTOR);
         roleBox.getSelectionModel().select(Role.STUDENT);
         roleBox.valueProperty().addListener((obs, old, role) -> updateFieldState());
 

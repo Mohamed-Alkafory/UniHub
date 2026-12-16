@@ -35,14 +35,11 @@ public final class ProtocolKeys {
     public static final String USER_SUMMARY = "userSummary";
     public static final String GRADE_RECORDS = "gradeRecords";
     public static final String STUDENT = "student";
-    public static final String INSTRUCTOR = "instructor";
     public static final String COURSE = "course";
     public static final String COURSES = "courses";
     public static final String COURSE_DETAILS = "courseDetails";
     public static final String USERS = "users";
     public static final String INSTRUCTORS = "instructors";
-    public static final String ENROLLMENTS = "enrollments";
     public static final String ENROLLED_STUDENTS = "enrolledStudents";
-    public static final String GRADES = "grades";
     public static final String REGISTRATION_SUMMARIES = "registrationSummaries";
 }

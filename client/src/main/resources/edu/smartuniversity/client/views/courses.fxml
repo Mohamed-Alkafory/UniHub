@@ -19,7 +19,7 @@
     <Label text="Type to filter the list, or press Search to ask the server." styleClass="screen-subtitle"/>
 
     <HBox spacing="10" alignment="CENTER_LEFT">
-        <TextField fx:id="searchField" promptText="Course, instructor or schedule" prefWidth="320"
+        <TextField fx:id="searchField" promptText="Course name" prefWidth="320"
                    onAction="#onSearch"/>
         <Button fx:id="searchButton" text="Search" onAction="#onSearch" styleClass="secondary-button"/>
         <Button fx:id="refreshButton" text="Refresh" onAction="#onRefresh" styleClass="secondary-button"/>
