@@ -5,6 +5,7 @@ import edu.smartuniversity.server.dao.InstructorDao;
 import edu.smartuniversity.server.dao.UserDao;
 import edu.smartuniversity.shared.models.Course;
 import edu.smartuniversity.shared.models.CourseDetails;
+import edu.smartuniversity.shared.models.Instructor;
 import edu.smartuniversity.shared.models.User;
 
 import java.sql.Connection;
@@ -37,8 +38,9 @@ public final class CourseServiceImpl implements CourseService {
         try (Connection connection = connections.open()) {
             List<CourseDetails> result = new ArrayList<>();
             for (Course course : courseDao.findAll(connection)) {
-                if (matches(course, search)) {
-                    result.add(toDetails(connection, course));
+                CourseDetails details = toDetails(connection, course);
+                if (matches(connection, course, details, search)) {
+                    result.add(details);
                 }
             }
             return result;
@@ -58,13 +60,34 @@ public final class CourseServiceImpl implements CourseService {
         }
     }
 
-    private static boolean matches(Course course, String search) {
+    /**
+     * Optional advanced feature: the catalogue search also matches the instructor's name and the
+     * instructor's department, not just the course name.
+     */
+    private boolean matches(Connection connection, Course course, CourseDetails details,
+                            String search) {
         if (search == null || search.isBlank()) {
             return true;
         }
-        return course.courseName() != null
-                && course.courseName().toLowerCase(Locale.ROOT)
-                .contains(search.toLowerCase(Locale.ROOT));
+        String needle = search.toLowerCase(Locale.ROOT).trim();
+        if (contains(details.courseName(), needle)) {
+            return true;
+        }
+        if (contains(details.instructorName(), needle)) {
+            return true;
+        }
+        return course.instructorId() != null
+                && contains(instructorDepartment(connection, course.instructorId()), needle);
+    }
+
+    private String instructorDepartment(Connection connection, int instructorId) {
+        return instructorDao.findById(connection, instructorId)
+                .map(Instructor::department)
+                .orElse(null);
+    }
+
+    private static boolean contains(String value, String needle) {
+        return value != null && value.toLowerCase(Locale.ROOT).contains(needle);
     }
 
     private CourseDetails toDetails(Connection connection, Course course) {

@@ -1,5 +1,6 @@
 package edu.smartuniversity.server.handlers;
 
+import edu.smartuniversity.server.audit.AuditLog;
 import edu.smartuniversity.server.security.Session;
 import edu.smartuniversity.server.security.SessionStore;
 import edu.smartuniversity.shared.models.Role;
@@ -74,7 +75,10 @@ public final class RequestDispatcher {
         Operation operation = request.operation();
 
         if (operation == Operation.LOGIN) {
-            return invoke(request, null);
+            Response loginResponse = invoke(request, null);
+            AuditLog.get().record(String.valueOf(request.string(ProtocolKeys.USERNAME)),
+                    operation.name(), loginResponse.success());
+            return loginResponse;
         }
 
         Session session = sessions.find(request.string(ProtocolKeys.SESSION_TOKEN)).orElse(null);
@@ -91,7 +95,10 @@ public final class RequestDispatcher {
             }
         }
 
-        return invoke(request, session);
+        Response response = invoke(request, session);
+        AuditLog.get().record(session == null ? "anonymous" : session.user().username(),
+                operation.name(), response.success());
+        return response;
     }
 
     private Response invoke(Request request, Session session) {
@@ -125,7 +132,11 @@ public final class RequestDispatcher {
                 Operation.REGISTER_COURSE,
                 Operation.DROP_COURSE,
                 Operation.GET_MY_COURSES,
-                Operation.VIEW_GRADES)) {
+                Operation.VIEW_GRADES,
+                Operation.SEND_MESSAGE,
+                Operation.GET_MESSAGES,
+                Operation.GET_NOTIFICATIONS,
+                Operation.CHANGE_PASSWORD)) {
             map.put(operation, student);
         }
         // Students browse the catalogue; administrators need the same list to manage courses.
@@ -136,7 +147,11 @@ public final class RequestDispatcher {
                 Operation.GET_ASSIGNED_COURSES,
                 Operation.GET_CLASS_LIST,
                 Operation.GET_COURSE_ENROLLMENT,
-                Operation.UPDATE_GRADE)) {
+                Operation.UPDATE_GRADE,
+                Operation.SEND_MESSAGE,
+                Operation.GET_MESSAGES,
+                Operation.GET_NOTIFICATIONS,
+                Operation.CHANGE_PASSWORD)) {
             map.put(operation, instructor);
         }
 
@@ -151,9 +166,22 @@ public final class RequestDispatcher {
                 Operation.DELETE_COURSE,
                 Operation.ASSIGN_INSTRUCTOR,
                 Operation.GET_REGISTRATION_SUMMARY,
-                Operation.GET_CONNECTED_USERS)) {
+                Operation.GET_CONNECTED_USERS,
+                Operation.GET_NOTIFICATIONS,
+                Operation.CHANGE_PASSWORD,
+                Operation.EXPORT_REGISTRATION_REPORT,
+                Operation.GET_AUDIT_LOG)) {
             map.put(operation, admin);
         }
+
+        // The chat is between students and instructors, so both roles are set once here; putting
+        // the same operation in both loops above would leave only the last one applied.
+        map.put(Operation.SEND_MESSAGE, Set.of(Role.STUDENT, Role.INSTRUCTOR));
+        map.put(Operation.GET_MESSAGES, Set.of(Role.STUDENT, Role.INSTRUCTOR));
+
+        // Shared by every signed-in role, so these are set once after the per-role loops.
+        map.put(Operation.GET_NOTIFICATIONS, Set.of(Role.STUDENT, Role.INSTRUCTOR, Role.ADMIN));
+        map.put(Operation.CHANGE_PASSWORD, Set.of(Role.STUDENT, Role.INSTRUCTOR, Role.ADMIN));
 
         return map;
     }

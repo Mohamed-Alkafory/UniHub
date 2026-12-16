@@ -24,7 +24,15 @@ import edu.smartuniversity.server.handlers.GetAssignedCoursesHandler;
 import edu.smartuniversity.server.handlers.GetClassListHandler;
 import edu.smartuniversity.server.handlers.GetCourseDetailsHandler;
 import edu.smartuniversity.server.handlers.GetCourseEnrollmentHandler;
+import edu.smartuniversity.server.chat.ChatStore;
+import edu.smartuniversity.server.handlers.ChangePasswordHandler;
+import edu.smartuniversity.server.handlers.ExportReportHandler;
+import edu.smartuniversity.server.handlers.GetAuditLogHandler;
 import edu.smartuniversity.server.handlers.GetConnectedUsersHandler;
+import edu.smartuniversity.server.handlers.GetMessagesHandler;
+import edu.smartuniversity.server.handlers.GetNotificationsHandler;
+import edu.smartuniversity.server.handlers.SendMessageHandler;
+import edu.smartuniversity.server.notifications.NotificationStore;
 import edu.smartuniversity.server.handlers.GetCoursesHandler;
 import edu.smartuniversity.server.handlers.GetMyCoursesHandler;
 import edu.smartuniversity.server.handlers.GetProfileHandler;
@@ -113,6 +121,9 @@ public final class ServerMain {
                 userDao, studentDao, instructorDao, courseDao, courseService,
                 lockManager, sessions, connections);
 
+        ChatStore chatStore = new ChatStore();
+        NotificationStore notificationStore = new NotificationStore();
+
         RequestDispatcher dispatcher = new RequestDispatcher(sessions)
                 .with(Operation.LOGIN, new LoginHandler(authService))
                 .with(Operation.LOGOUT, new LogoutHandler(authService))
@@ -141,7 +152,17 @@ public final class ServerMain {
                         new AssignInstructorHandler(adminService))
                 .with(Operation.GET_REGISTRATION_SUMMARY,
                         new GetRegistrationSummaryHandler(adminService))
-                .with(Operation.GET_CONNECTED_USERS, new GetConnectedUsersHandler(sessions));
+                .with(Operation.GET_CONNECTED_USERS, new GetConnectedUsersHandler(sessions))
+                .with(Operation.SEND_MESSAGE,
+                        new SendMessageHandler(chatStore, notificationStore))
+                .with(Operation.GET_MESSAGES, new GetMessagesHandler(chatStore))
+                .with(Operation.GET_NOTIFICATIONS,
+                        new GetNotificationsHandler(notificationStore))
+                .with(Operation.EXPORT_REGISTRATION_REPORT,
+                        new ExportReportHandler(adminService))
+                .with(Operation.CHANGE_PASSWORD,
+                        new ChangePasswordHandler(userDao, connections))
+                .with(Operation.GET_AUDIT_LOG, new GetAuditLogHandler());
 
         UniversityServer server = new UniversityServer(config, dispatcher);
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {

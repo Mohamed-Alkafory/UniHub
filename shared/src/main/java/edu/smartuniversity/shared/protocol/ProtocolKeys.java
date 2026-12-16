@@ -42,4 +42,14 @@ public final class ProtocolKeys {
     public static final String INSTRUCTORS = "instructors";
     public static final String ENROLLED_STUDENTS = "enrolledStudents";
     public static final String REGISTRATION_SUMMARIES = "registrationSummaries";
+
+    // Optional advanced features (bonus)
+    public static final String MESSAGES = "messages";
+    public static final String NOTIFICATIONS = "notifications";
+    public static final String AUDIT_ENTRIES = "auditEntries";
+    public static final String REPORT = "report";
+    public static final String OLD_PASSWORD = "oldPassword";
+    public static final String NEW_PASSWORD = "newPassword";
+    public static final String RECIPIENT_USER_ID = "recipientUserId";
+    public static final String TEXT = "text";
 }

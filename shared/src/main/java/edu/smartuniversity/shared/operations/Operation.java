@@ -42,5 +42,11 @@ public enum Operation {
     GET_REGISTRATION_SUMMARY,
 
     // Optional advanced features (bonus)
-    GET_CONNECTED_USERS
+    GET_CONNECTED_USERS,
+    SEND_MESSAGE,
+    GET_MESSAGES,
+    GET_NOTIFICATIONS,
+    EXPORT_REGISTRATION_REPORT,
+    CHANGE_PASSWORD,
+    GET_AUDIT_LOG
 }
