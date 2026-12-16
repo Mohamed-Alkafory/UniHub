@@ -197,6 +197,22 @@ public final class AppNavigator {
         load("registration-summary.fxml");
     }
 
+    public void showMessages() {
+        load("messages.fxml");
+    }
+
+    public void showNotifications() {
+        load("notifications.fxml");
+    }
+
+    public void showChangePassword() {
+        load("change-password.fxml");
+    }
+
+    public void showAuditLog() {
+        load("audit-log.fxml");
+    }
+
     // ---------------------------------------------------------------------------- status
 
     /** Shows a one-line message in the footer of the shell. */
@@ -238,15 +254,24 @@ public final class AppNavigator {
                     navButton("Courses", this::showCourseList),
                     navButton("My courses", this::showMyCourses),
                     navButton("Grades", this::showGrades),
-                    navButton("Profile", this::showProfile));
+                    navButton("Messages", this::showMessages),
+                    navButton("Notifications", this::showNotifications),
+                    navButton("Profile", this::showProfile),
+                    navButton("Password", this::showChangePassword));
             case INSTRUCTOR -> navBar.getChildren().addAll(
                     navButton("Dashboard", this::showDashboard),
-                    navButton("My courses", this::showInstructorCourses));
+                    navButton("My courses", this::showInstructorCourses),
+                    navButton("Messages", this::showMessages),
+                    navButton("Notifications", this::showNotifications),
+                    navButton("Password", this::showChangePassword));
             case ADMIN -> navBar.getChildren().addAll(
                     navButton("Dashboard", this::showDashboard),
                     navButton("Users", this::showAdminUsers),
                     navButton("Courses", this::showAdminCourses),
-                    navButton("Registration summary", this::showRegistrationSummary));
+                    navButton("Registration summary", this::showRegistrationSummary),
+                    navButton("Notifications", this::showNotifications),
+                    navButton("Audit log", this::showAuditLog),
+                    navButton("Password", this::showChangePassword));
         }
     }
 

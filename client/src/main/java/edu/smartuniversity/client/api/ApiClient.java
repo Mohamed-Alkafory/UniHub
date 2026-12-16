@@ -242,6 +242,34 @@ public final class ApiClient {
         send(Operation.GET_AUDIT_LOG, session.parameters(), onResponse, onError);
     }
 
+    /** Student/instructor: send a chat message to another account. */
+    public void sendMessage(int recipientUserId, String text,
+                            Consumer<Response> onResponse, Consumer<Throwable> onError) {
+        Map<String, Object> parameters = session.parameters();
+        parameters.put(ProtocolKeys.RECIPIENT_USER_ID, recipientUserId);
+        parameters.put(ProtocolKeys.TEXT, text);
+        send(Operation.SEND_MESSAGE, parameters, onResponse, onError);
+    }
+
+    /** Student/instructor: the messages this account sent or received. */
+    public void getMessages(Consumer<Response> onResponse, Consumer<Throwable> onError) {
+        send(Operation.GET_MESSAGES, session.parameters(), onResponse, onError);
+    }
+
+    /** The newest notifications for the signed-in account. */
+    public void getNotifications(Consumer<Response> onResponse, Consumer<Throwable> onError) {
+        send(Operation.GET_NOTIFICATIONS, session.parameters(), onResponse, onError);
+    }
+
+    /** Change this account's own password. */
+    public void changePassword(String oldPassword, String newPassword,
+                               Consumer<Response> onResponse, Consumer<Throwable> onError) {
+        Map<String, Object> parameters = session.parameters();
+        parameters.put(ProtocolKeys.OLD_PASSWORD, oldPassword);
+        parameters.put(ProtocolKeys.NEW_PASSWORD, newPassword);
+        send(Operation.CHANGE_PASSWORD, parameters, onResponse, onError);
+    }
+
     // ------------------------------------------------------------------------ plumbing
 
     private Map<String, Object> studentParameters() {

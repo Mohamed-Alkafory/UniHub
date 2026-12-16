@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="edu.smartuniversity.client.controllers.NotificationsController"
+      spacing="14" styleClass="screen">
+    <Label text="Notifications" styleClass="screen-title"/>
+    <Label text="What happened on your courses and your account, newest first."
+           styleClass="screen-subtitle"/>
+    <ListView fx:id="notificationList" VBox.vgrow="ALWAYS" prefHeight="360"/>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Button fx:id="reloadButton" text="Reload" onAction="#onReload" styleClass="secondary-button"/>
+        <ProgressIndicator fx:id="progress" prefWidth="20" prefHeight="20" visible="false"/>
+        <Label fx:id="statusLabel" styleClass="status-info"/>
+    </HBox>
+</VBox>
