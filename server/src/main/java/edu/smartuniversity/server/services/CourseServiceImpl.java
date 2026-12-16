@@ -1,75 +1,90 @@
 package edu.smartuniversity.server.services;
 
-import edu.smartuniversity.server.connection.ConnectionFactory;
 import edu.smartuniversity.server.dao.CourseDao;
-import edu.smartuniversity.server.dao.impl.CourseDaoImpl;
+import edu.smartuniversity.server.dao.InstructorDao;
+import edu.smartuniversity.server.dao.UserDao;
 import edu.smartuniversity.shared.models.Course;
 import edu.smartuniversity.shared.models.CourseDetails;
+import edu.smartuniversity.shared.models.User;
 
 import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
+/**
+ * Builds the course list and course details read models: the course row plus the instructor's name
+ * and the live seat counts.
+ */
 public final class CourseServiceImpl implements CourseService {
 
-    private final ConnectionFactory connectionFactory;
     private final CourseDao courseDao;
+    private final InstructorDao instructorDao;
+    private final UserDao userDao;
+    private final ConnectionProvider connections;
 
-    public CourseServiceImpl(ConnectionFactory connectionFactory) {
-        this.connectionFactory = connectionFactory;
-        this.courseDao = new CourseDaoImpl();
+    public CourseServiceImpl(CourseDao courseDao, InstructorDao instructorDao, UserDao userDao,
+                             ConnectionProvider connections) {
+        this.courseDao = courseDao;
+        this.instructorDao = instructorDao;
+        this.userDao = userDao;
+        this.connections = connections;
     }
 
     @Override
-    public List<CourseDetails> listCourses() throws ServiceException {
-        try (Connection conn = connectionFactory.openConnection()) {
-            List<Course> courses = courseDao.findAll(conn);
+    public List<CourseDetails> listCourses(String search) throws ServiceException {
+        try (Connection connection = connections.open()) {
             List<CourseDetails> result = new ArrayList<>();
-            for (Course c : courses) {
-                int enrolled = courseDao.countActiveEnrollments(conn, c.courseId());
-                String instructorName = getInstructorName(conn, c.instructorId());
-                int available = Math.max(0, c.capacity() - enrolled);
-                result.add(new CourseDetails(
-                        c.courseId(), c.courseName(), c.description(), c.capacity(),
-                        c.instructorId(), instructorName, c.schedule(), enrolled, available
-                ));
+            for (Course course : courseDao.findAll(connection)) {
+                if (matches(course, search)) {
+                    result.add(toDetails(connection, course));
+                }
             }
             return result;
-        } catch (Exception e) {
-            throw new ServiceException("INTERNAL_ERROR", "Failed to list courses", e);
+        } catch (SQLException e) {
+            throw new ServiceException("Could not load courses.", ServiceException.INTERNAL_ERROR, e);
         }
     }
 
     @Override
     public CourseDetails getCourseDetails(int courseId) throws ServiceException {
-        try (Connection conn = connectionFactory.openConnection()) {
-            Course c = courseDao.findById(conn, courseId)
-                    .orElseThrow(() -> new ServiceException("NOT_FOUND", "Course not found"));
-            int enrolled = courseDao.countActiveEnrollments(conn, c.courseId());
-            String instructorName = getInstructorName(conn, c.instructorId());
-            int available = Math.max(0, c.capacity() - enrolled);
-            return new CourseDetails(
-                    c.courseId(), c.courseName(), c.description(), c.capacity(),
-                    c.instructorId(), instructorName, c.schedule(), enrolled, available
-            );
-        } catch (ServiceException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new ServiceException("INTERNAL_ERROR", "Failed to get course details", e);
+        try (Connection connection = connections.open()) {
+            Course course = courseDao.findById(connection, courseId)
+                    .orElseThrow(() -> new ServiceException("Course not found.", "NOT_FOUND"));
+            return toDetails(connection, course);
+        } catch (SQLException e) {
+            throw new ServiceException("Could not load the course.", ServiceException.INTERNAL_ERROR, e);
         }
     }
 
-    private String getInstructorName(Connection conn, Integer instructorId) throws Exception {
-        if (instructorId == null) return null;
-        String sql = "SELECT u.full_name FROM instructors i JOIN users u ON i.user_id = u.user_id WHERE i.instructor_id = ?";
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, instructorId);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) return rs.getString("full_name");
-            }
+    private static boolean matches(Course course, String search) {
+        if (search == null || search.isBlank()) {
+            return true;
         }
-        return null;
+        return course.courseName() != null
+                && course.courseName().toLowerCase(Locale.ROOT)
+                .contains(search.toLowerCase(Locale.ROOT));
+    }
+
+    private CourseDetails toDetails(Connection connection, Course course) {
+        int enrolled = courseDao.countActiveEnrollments(connection, course.courseId());
+        String instructorName = null;
+        if (course.instructorId() != null) {
+            instructorName = instructorDao.findById(connection, course.instructorId())
+                    .flatMap(instructor -> userDao.findById(connection, instructor.userId()))
+                    .map(User::fullName)
+                    .orElse(null);
+        }
+        return new CourseDetails(
+                course.courseId(),
+                course.courseName(),
+                course.description(),
+                course.capacity(),
+                course.instructorId(),
+                instructorName,
+                course.schedule(),
+                enrolled,
+                Math.max(0, course.capacity() - enrolled));
     }
 }

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="edu.smartuniversity.client.controllers.DashboardController"
+            fitToWidth="true"
+            hbarPolicy="NEVER"
+            styleClass="screen-scroll">
+
+<VBox spacing="16" styleClass="screen">
+
+    <Label fx:id="welcomeLabel" styleClass="screen-title"/>
+    <Label fx:id="roleLabel" styleClass="screen-subtitle"/>
+
+    <HBox spacing="26" styleClass="card">
+        <VBox spacing="3">
+            <Label text="SIGNED IN AS" styleClass="card-caption"/>
+            <Label fx:id="nameLabel" styleClass="value-strong"/>
+            <Label fx:id="accountLabel" styleClass="muted"/>
+            <Label fx:id="emailLabel" styleClass="muted"/>
+        </VBox>
+    </HBox>
+
+    <Label text="What do you want to do?" styleClass="section-title"/>
+    <FlowPane fx:id="tileBox" hgap="14" vgap="14"/>
+</VBox>
+</ScrollPane>

@@ -49,7 +49,7 @@ class UniversityServerTest {
 
     private static RequestDispatcher greetingDispatcher() {
         return new RequestDispatcher().with(Operation.LOGIN,
-                request -> Response.ok("hello " + request.requiredString("username")));
+                (request, session) -> Response.ok("hello " + request.requiredString("username")));
     }
 
     @Test
@@ -82,7 +82,7 @@ class UniversityServerTest {
         CountDownLatch allInsideHandler = new CountDownLatch(clients);
         // Each handler waits for all the others. This can only succeed if the server really runs
         // them in parallel; a one-client-at-a-time server would hit the timeout.
-        RequestDispatcher dispatcher = new RequestDispatcher().with(Operation.GET_COURSES, request -> {
+        RequestDispatcher dispatcher = new RequestDispatcher().with(Operation.LOGOUT, (request, session) -> {
             allInsideHandler.countDown();
             boolean together = allInsideHandler.await(5, TimeUnit.SECONDS);
             return together ? Response.ok("together") : Response.error("served one at a time");
@@ -95,7 +95,7 @@ class UniversityServerTest {
             for (int i = 0; i < clients; i++) {
                 results.add(pool.submit(() -> {
                     try (TestClient client = new TestClient(server.port())) {
-                        return client.call(Request.of(Operation.GET_COURSES));
+                        return client.call(Request.of(Operation.LOGOUT));
                     }
                 }));
             }
@@ -109,13 +109,13 @@ class UniversityServerTest {
 
     @Test
     void connectionSurvivesAFailingHandler() throws Exception {
-        RequestDispatcher dispatcher = greetingDispatcher().with(Operation.GET_COURSES, request -> {
+        RequestDispatcher dispatcher = greetingDispatcher().with(Operation.LOGOUT, (request, session) -> {
             throw new IllegalStateException("boom");
         });
         startServer(new ServerConfig(0, 4, 30), dispatcher);
 
         try (TestClient client = new TestClient(server.port())) {
-            assertFalse(client.call(Request.of(Operation.GET_COURSES)).success());
+            assertFalse(client.call(Request.of(Operation.LOGOUT)).success());
             assertEquals("hello sara", client.call(Request.request(Operation.LOGIN, "username", "sara")).message());
         }
     }
