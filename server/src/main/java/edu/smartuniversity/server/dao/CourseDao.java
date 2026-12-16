@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Data access for the {@code courses} table. TODO(db): implement.
+ * Data access for the {@code courses} table.
  */
 public interface CourseDao {
 

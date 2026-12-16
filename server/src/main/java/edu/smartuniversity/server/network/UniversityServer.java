@@ -100,8 +100,6 @@ public final class UniversityServer implements AutoCloseable {
                 throw e;
             }
             serverSocket = listener;
-            // TODO(logic): ExecutorService sizing, backpressure and graceful drain are owned by
-            // server logic & integration; the accept loop and socket lifecycle are networking.
             executor = Executors.newFixedThreadPool(config.poolSize(), new NamedThreadFactory());
             running = true;
             LOG.info(() -> "UniHub server listening on port " + listener.getLocalPort()

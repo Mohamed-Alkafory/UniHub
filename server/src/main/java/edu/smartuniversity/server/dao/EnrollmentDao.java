@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Data access for the {@code enrollments} table. TODO(db): implement.
+ * Data access for the {@code enrollments} table.
  */
 public interface EnrollmentDao {
 

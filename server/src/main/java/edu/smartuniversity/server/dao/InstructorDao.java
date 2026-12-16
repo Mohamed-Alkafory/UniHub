@@ -6,7 +6,7 @@ import java.sql.Connection;
 import java.util.Optional;
 
 /**
- * Data access for the {@code instructors} table. TODO(db): implement.
+ * Data access for the {@code instructors} table.
  */
 public interface InstructorDao {
 

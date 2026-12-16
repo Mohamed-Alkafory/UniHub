@@ -10,7 +10,7 @@ import java.util.Optional;
  * Data access for the {@code users} table.
  *
  * <p>Every method takes a {@link Connection} so the service layer owns the transaction; DAOs
- * never open or close connections. TODO(db): implement with {@code PreparedStatement}.</p>
+ * never open or close connections.</p>
  */
 public interface UserDao {
 
