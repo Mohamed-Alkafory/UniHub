@@ -224,6 +224,24 @@ public final class ApiClient {
         send(Operation.GET_REGISTRATION_SUMMARY, session.parameters(), onResponse, onError);
     }
 
+    // ------------------------------------------- optional advanced features (bonus)
+
+    /** Administrator only: the accounts that are signed in right now. */
+    public void getConnectedUsers(Consumer<Response> onResponse, Consumer<Throwable> onError) {
+        send(Operation.GET_CONNECTED_USERS, session.parameters(), onResponse, onError);
+    }
+
+    /** Administrator only: the registration summary rendered as CSV text. */
+    public void exportRegistrationReport(Consumer<Response> onResponse,
+                                         Consumer<Throwable> onError) {
+        send(Operation.EXPORT_REGISTRATION_REPORT, session.parameters(), onResponse, onError);
+    }
+
+    /** Administrator only: the audit trail, newest entry first. */
+    public void getAuditLog(Consumer<Response> onResponse, Consumer<Throwable> onError) {
+        send(Operation.GET_AUDIT_LOG, session.parameters(), onResponse, onError);
+    }
+
     // ------------------------------------------------------------------------ plumbing
 
     private Map<String, Object> studentParameters() {

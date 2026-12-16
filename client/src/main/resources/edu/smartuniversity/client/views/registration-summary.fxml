@@ -19,6 +19,7 @@
 
     <HBox spacing="10" alignment="CENTER_LEFT">
         <Button fx:id="refreshButton" text="Refresh" onAction="#onRefresh" styleClass="secondary-button"/>
+        <Button fx:id="exportButton" text="Export CSV" onAction="#onExport" styleClass="secondary-button"/>
         <ProgressIndicator fx:id="progress" prefWidth="20" prefHeight="20" visible="false"/>
         <Region HBox.hgrow="ALWAYS"/>
         <Label fx:id="totalsLabel" styleClass="muted"/>

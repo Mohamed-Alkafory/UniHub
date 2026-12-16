@@ -63,6 +63,9 @@ public final class AdminUsersController {
     private TextField academicYearField;
 
     @FXML
+    private Button onlineButton;
+
+    @FXML
     private Button newButton;
 
     @FXML
@@ -297,6 +300,35 @@ public final class AdminUsersController {
         boolean yearNeeded = role == Role.STUDENT;
         departmentField.setDisable(!departmentNeeded);
         academicYearField.setDisable(!yearNeeded);
+    }
+
+    /**
+     * Optional advanced feature: shows which accounts are signed in right now. The server keeps the
+     * live sessions, so this is a read of its session store, not of the database.
+     */
+    @FXML
+    private void onWhoIsOnline() {
+        nav.api().getConnectedUsers(this::showOnline, error ->
+                Dialogs.networkFailed(nav.window(), error));
+    }
+
+    private void showOnline(Response response) {
+        if (!response.success()) {
+            Dialogs.failed(nav.window(), "Cannot load the connected users", response);
+            return;
+        }
+        List<UserSummary> online = Responses.list(response, ProtocolKeys.USERS, UserSummary.class);
+        if (online.isEmpty()) {
+            Dialogs.info(nav.window(), "Who is online", "Nobody is signed in right now.");
+            return;
+        }
+        StringBuilder text = new StringBuilder();
+        for (UserSummary user : online) {
+            text.append(user.fullName()).append(" (").append(user.username()).append(") - ")
+                    .append(user.role()).append('\n');
+        }
+        Dialogs.info(nav.window(), online.size() + " signed in", text.toString());
+        nav.setStatus(Responses.message(response));
     }
 
     private void setBusy(boolean busy) {

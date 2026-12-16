@@ -16,7 +16,11 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.TableView;
+import javafx.stage.FileChooser;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.List;
 
 /** Administrator report: seats taken and free for every course, with totals for the whole term. */
@@ -30,6 +34,9 @@ public final class RegistrationSummaryController {
 
     @FXML
     private Button refreshButton;
+
+    @FXML
+    private Button exportButton;
 
     @FXML
     private ProgressIndicator progress;
@@ -61,6 +68,46 @@ public final class RegistrationSummaryController {
         reload();
     }
 
+    /**
+     * Optional advanced feature: saves the same report as a CSV file the administrator can open in
+     * Excel or keep as a record.
+     */
+    @FXML
+    private void onExport() {
+        setBusy(true);
+        nav.api().exportRegistrationReport(this::onReport, error -> {
+            setBusy(false);
+            Dialogs.networkFailed(nav.window(), error);
+        });
+    }
+
+    private void onReport(Response response) {
+        setBusy(false);
+        if (!response.success()) {
+            Dialogs.failed(nav.window(), "Cannot export the report", response);
+            return;
+        }
+        String csv = String.valueOf(response.get(ProtocolKeys.REPORT));
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Save the registration report");
+        chooser.setInitialFileName("registration-report.csv");
+        chooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("CSV file", "*.csv"));
+        File target = chooser.showSaveDialog(nav.window());
+        if (target == null) {
+            nav.setStatus("Export cancelled.");
+            return;
+        }
+        try {
+            Files.writeString(target.toPath(), csv);
+            Dialogs.info(nav.window(), "Report exported",
+                    "Saved to " + target.getAbsolutePath());
+        } catch (IOException e) {
+            Dialogs.error(nav.window(), "Cannot save the file", e.getMessage());
+        }
+        nav.setStatus(Responses.message(response));
+    }
+
     private void reload() {
         setBusy(true);
         nav.api().getRegistrationSummary(this::onSummary, error -> {
@@ -89,5 +136,6 @@ public final class RegistrationSummaryController {
         progress.setVisible(busy);
         progress.setManaged(busy);
         refreshButton.setDisable(busy);
+        exportButton.setDisable(busy);
     }
 }
