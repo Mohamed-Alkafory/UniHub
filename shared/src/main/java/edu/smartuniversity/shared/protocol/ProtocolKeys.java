@@ -40,6 +40,7 @@ public final class ProtocolKeys {
     public static final String COURSES = "courses";
     public static final String COURSE_DETAILS = "courseDetails";
     public static final String USERS = "users";
+    public static final String INSTRUCTORS = "instructors";
     public static final String ENROLLMENTS = "enrollments";
     public static final String ENROLLED_STUDENTS = "enrolledStudents";
     public static final String GRADES = "grades";

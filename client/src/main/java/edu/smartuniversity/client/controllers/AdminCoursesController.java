@@ -7,6 +7,7 @@ import edu.smartuniversity.client.ui.Format;
 import edu.smartuniversity.client.ui.Tables;
 import edu.smartuniversity.client.ui.Validation;
 import edu.smartuniversity.shared.models.CourseDetails;
+import edu.smartuniversity.shared.models.Instructor;
 import edu.smartuniversity.shared.models.Role;
 import edu.smartuniversity.shared.models.UserSummary;
 import edu.smartuniversity.shared.protocol.ProtocolKeys;
@@ -23,15 +24,17 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Administrator course management: the course table plus one form that creates, updates, deletes
  * and assigns an instructor.
  *
- * <p>The instructor list comes from GET_USERS with {@code role=INSTRUCTOR}. That answer carries
- * {@code userId}, not {@code instructorId}, so the picker sends the account id as the instructor
- * id; it is the same protocol gap {@code Session} documents.</p>
+ * <p>The instructor picker combines GET_USERS users with the {@code instructors} profiles in the
+ * same response, so it sends {@code instructors.instructor_id} instead of the account id.</p>
  */
 public final class AdminCoursesController {
 
@@ -264,16 +267,33 @@ public final class AdminCoursesController {
             if (!response.success()) {
                 return;
             }
-            List<UserSummary> loaded = Responses.list(response, ProtocolKeys.USERS, UserSummary.class);
-            instructors.setAll(new InstructorOption(null, "(unassigned)"));
-            for (UserSummary user : loaded) {
-                instructors.add(new InstructorOption(user.userId(),
-                        user.fullName() + " (#" + user.userId() + ")"));
-            }
+            List<UserSummary> loadedUsers =
+                    Responses.list(response, ProtocolKeys.USERS, UserSummary.class);
+            List<Instructor> loadedInstructors =
+                    Responses.list(response, ProtocolKeys.INSTRUCTORS, Instructor.class);
+            instructors.setAll(instructorOptions(loadedUsers, loadedInstructors));
             instructorBox.getSelectionModel().selectFirst();
         }, error -> {
             // The instructor list is a convenience; the course list still works without it.
         });
+    }
+
+    static List<InstructorOption> instructorOptions(List<UserSummary> users,
+                                                    List<Instructor> instructorProfiles) {
+        Map<Integer, Instructor> profilesByUserId = new HashMap<>();
+        for (Instructor instructor : instructorProfiles) {
+            profilesByUserId.put(instructor.userId(), instructor);
+        }
+        List<InstructorOption> options = new ArrayList<>();
+        options.add(new InstructorOption(null, "(unassigned)"));
+        for (UserSummary user : users) {
+            Instructor instructor = profilesByUserId.get(user.userId());
+            if (instructor != null) {
+                options.add(new InstructorOption(instructor.instructorId(),
+                        user.fullName() + " (#" + instructor.instructorId() + ")"));
+            }
+        }
+        return options;
     }
 
     private void reload() {
@@ -357,7 +377,7 @@ public final class AdminCoursesController {
     }
 
     /** One entry of the instructor picker; {@code id == null} means "no instructor". */
-    private record InstructorOption(Integer id, String label) {
+    record InstructorOption(Integer id, String label) {
 
         @Override
         public String toString() {

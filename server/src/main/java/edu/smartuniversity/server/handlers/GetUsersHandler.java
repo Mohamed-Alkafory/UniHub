@@ -32,7 +32,8 @@ public final class GetUsersHandler implements RequestHandler {
 
         try {
             return Response.ok("Users loaded.", Map.of(
-                    ProtocolKeys.USERS, adminService.listUsers(role)));
+                    ProtocolKeys.USERS, adminService.listUsers(role),
+                    ProtocolKeys.INSTRUCTORS, adminService.listInstructors(role)));
         } catch (ServiceException e) {
             return Response.error(e.getMessage(), Map.of("errorCode", e.errorCode()));
         }

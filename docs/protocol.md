@@ -73,8 +73,8 @@ Errors SHOULD include `data.errorCode`. Suggested codes:
 `DUPLICATE`, `COURSE_FULL`, `ALREADY_REGISTERED`, `NOT_REGISTERED`, `INVALID_GRADE`,
 `INTERNAL_ERROR`, `NOT_IMPLEMENTED`.
 
-The scaffold currently answers every operation with
-`success=false`, `message="Not implemented: <OPERATION>"`.
+Operations without a registered handler answer with `success=false`,
+`message="Not implemented: <OPERATION>"` and `data.errorCode="NOT_IMPLEMENTED"`.
 
 ## Sessions and roles
 
@@ -82,9 +82,8 @@ The scaffold currently answers every operation with
 - Every other request carries `sessionToken` (string) in `parameters`.
 - The server resolves the caller's role from the session and rejects operations the role may not
   perform.
-- **Scaffold note:** sessions are not enforced yet. Student/instructor operations currently carry
-  `studentId` / `instructorId` explicitly; when sessions are implemented these IDs must be derived
-  from `sessionToken` and the client-supplied values ignored.
+- Student and instructor operations derive the student/instructor identity from the session;
+  client-supplied `studentId` / `instructorId` values are ignored.
 
 ## Operations
 
@@ -118,7 +117,7 @@ Errors: `INVALID_REQUEST` (missing field), `INVALID_CREDENTIALS`.
 
 | | Name | Type | Notes |
 | --- | --- | --- | --- |
-| R | `studentId` | int | required until sessions land |
+| R | `studentId` | int | ignored; identity comes from session |
 | D | `userSummary` | `UserSummary` | |
 | D | `student` | `Student` | `studentId, userId, department, academicYear` |
 
@@ -128,7 +127,7 @@ Errors: `NOT_FOUND`.
 
 | | Name | Type | Notes |
 | --- | --- | --- | --- |
-| R | `studentId` | int | required |
+| R | `studentId` | int | ignored; identity comes from session |
 | R | `fullName` | str | permitted profile field |
 | R | `email` | str | permitted profile field, unique |
 | R | `department` | str | student-editable |
@@ -160,7 +159,7 @@ Errors: `NOT_FOUND`.
 
 | | Name | Type | Notes |
 | --- | --- | --- | --- |
-| R | `studentId` | int | required |
+| R | `studentId` | int | ignored; identity comes from session |
 | R | `courseId` | int | required |
 | D | `enrollmentId` | int | the new enrollment |
 | D | `status` | `EnrollmentStatus` | `ENROLLED` |
@@ -171,7 +170,7 @@ Errors: `ALREADY_REGISTERED`, `COURSE_FULL`, `NOT_FOUND`.
 
 | | Name | Type | Notes |
 | --- | --- | --- | --- |
-| R | `studentId` | int | required |
+| R | `studentId` | int | ignored; identity comes from session |
 | R | `courseId` | int | required |
 
 `D`: empty (the enrollment status becomes `DROPPED`). Errors: `NOT_REGISTERED`.
@@ -180,7 +179,7 @@ Errors: `ALREADY_REGISTERED`, `COURSE_FULL`, `NOT_FOUND`.
 
 | | Name | Type | Notes |
 | --- | --- | --- | --- |
-| R | `studentId` | int | required |
+| R | `studentId` | int | ignored; identity comes from session |
 | D | `courses` | `list<CourseDetails>` | active registrations only |
 
 Errors: `NOT_FOUND`.
@@ -189,7 +188,7 @@ Errors: `NOT_FOUND`.
 
 | | Name | Type | Notes |
 | --- | --- | --- | --- |
-| R | `studentId` | int | required |
+| R | `studentId` | int | ignored; identity comes from session |
 | D | `gradeRecords` | `list<GradeRecord>` | `enrollmentId, courseId, courseName, grade, remarks` |
 
 Errors: `NOT_FOUND`.
@@ -200,7 +199,7 @@ Errors: `NOT_FOUND`.
 
 | | Name | Type | Notes |
 | --- | --- | --- | --- |
-| R | `instructorId` | int | required until sessions land |
+| R | `instructorId` | int | ignored; identity comes from session |
 | D | `courses` | `list<CourseDetails>` | |
 
 Errors: `NOT_FOUND`.
@@ -209,7 +208,7 @@ Errors: `NOT_FOUND`.
 
 | | Name | Type | Notes |
 | --- | --- | --- | --- |
-| R | `instructorId` | int | required |
+| R | `instructorId` | int | ignored; identity comes from session |
 | R | `courseId` | int | required |
 | D | `enrolledStudents` | `list<EnrolledStudent>` | `studentId, fullName, department, academicYear, enrollmentId, status, grade, remarks` |
 
@@ -219,7 +218,7 @@ Errors: `NOT_FOUND`, `FORBIDDEN` (course not assigned to this instructor).
 
 | | Name | Type | Notes |
 | --- | --- | --- | --- |
-| R | `instructorId` | int | required |
+| R | `instructorId` | int | ignored; identity comes from session |
 | R | `courseId` | int | required |
 | D | `courseDetails` | `CourseDetails` | |
 | D | `enrolledStudents` | `list<EnrolledStudent>` | |
@@ -230,7 +229,7 @@ Errors: `NOT_FOUND`, `FORBIDDEN`.
 
 | | Name | Type | Notes |
 | --- | --- | --- | --- |
-| R | `instructorId` | int | required |
+| R | `instructorId` | int | ignored; identity comes from session |
 | R | `enrollmentId` | int | required |
 | R | `grade` | str | required, e.g. `A`, `B+`, `92` |
 | R | `remarks` | str | optional |
@@ -246,6 +245,7 @@ Errors: `NOT_FOUND`, `FORBIDDEN`, `INVALID_GRADE`.
 | --- | --- | --- | --- |
 | R | `role` | `Role` | optional filter |
 | D | `users` | `list<UserSummary>` | never includes password hashes |
+| D | `instructors` | `list<Instructor>` | `instructorId, userId, department`; all instructor profiles when `role` is omitted or `INSTRUCTOR`, otherwise empty |
 
 Errors: `FORBIDDEN`.
 

@@ -4,6 +4,7 @@ import edu.smartuniversity.server.security.Session;
 import edu.smartuniversity.server.services.AdminService;
 import edu.smartuniversity.server.services.ServiceException;
 import edu.smartuniversity.shared.models.Course;
+import edu.smartuniversity.shared.models.Instructor;
 import edu.smartuniversity.shared.models.RegistrationSummary;
 import edu.smartuniversity.shared.models.Role;
 import edu.smartuniversity.shared.models.UserSummary;
@@ -24,6 +25,8 @@ class AdminHandlersTest {
 
     private static final UserSummary SUMMARY =
             new UserSummary(5, "sara", "Sara Ali", "sara@uni.edu", Role.STUDENT);
+    private static final Instructor INSTRUCTOR =
+            new Instructor(3, 7, "Computer Science");
     private static final Course COURSE =
             new Course(1, "Data Structures", "Lists", 10, 3, "Mon 10:00");
     private static final RegistrationSummary REGISTRATION =
@@ -40,6 +43,7 @@ class AdminHandlersTest {
         assertTrue(response.success());
         assertNull(service.lastRole);
         assertEquals(List.of(SUMMARY), response.list(ProtocolKeys.USERS));
+        assertEquals(List.of(INSTRUCTOR), response.list(ProtocolKeys.INSTRUCTORS));
     }
 
     @Test
@@ -288,6 +292,13 @@ class AdminHandlersTest {
             failIfNeeded();
             lastRole = role;
             return List.of(SUMMARY);
+        }
+
+        @Override
+        public List<Instructor> listInstructors(Role role) throws ServiceException {
+            failIfNeeded();
+            lastRole = role;
+            return List.of(INSTRUCTOR);
         }
 
         @Override

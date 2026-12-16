@@ -84,6 +84,19 @@ class GradeServiceImplTest {
     }
 
     @Test
+    void viewGradesSkipsDroppedEnrollments() throws Exception {
+        enrollmentDao.add(new Enrollment(104, STUDENT_ID, OTHER_COURSE_ID, LocalDate.now(),
+                EnrollmentStatus.DROPPED));
+        gradeDao.add(new Grade(2, 104, "B", "Dropped"));
+
+        List<GradeRecord> records = service.listStudentGrades(STUDENT_USER);
+
+        assertEquals(2, records.size());
+        assertFalse(records.stream().anyMatch(record -> record.enrollmentId() == 104));
+        assertEquals(1, records.stream().filter(record -> record.enrollmentId() == 100).count());
+    }
+
+    @Test
     void viewGradesForAnUnknownStudentIsNotFound() {
         ServiceException error = assertThrows(ServiceException.class,
                 () -> service.listStudentGrades(404));

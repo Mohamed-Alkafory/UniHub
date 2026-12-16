@@ -145,7 +145,7 @@ try (Connection connection = connectionFactory.openConnection()) {
 
 ## Security notes
 
-- Passwords are stored as hashes (SHA-256 for the scaffold; see `PasswordHasher`). Upgrade to a
+- Passwords are stored as hashes (SHA-256; see `PasswordHasher`). Upgrade to a
   salted, slow KDF before production.
 - `passwordHash` never leaves the server: public account data uses `UserSummary`.
 - `PreparedStatement` is required for every query with user input.

@@ -1,6 +1,7 @@
 package edu.smartuniversity.server.services;
 
 import edu.smartuniversity.shared.models.Course;
+import edu.smartuniversity.shared.models.Instructor;
 import edu.smartuniversity.shared.models.RegistrationSummary;
 import edu.smartuniversity.shared.models.Role;
 import edu.smartuniversity.shared.models.UserSummary;
@@ -18,6 +19,12 @@ public interface AdminService {
 
     /** Accounts, optionally filtered by role. Password hashes are never returned. */
     List<UserSummary> listUsers(Role role) throws ServiceException;
+
+    /**
+     * Instructor profiles matching the same role filter as {@link #listUsers(Role)}: every
+     * instructor when {@code role} is {@code null} or {@code INSTRUCTOR}, otherwise empty.
+     */
+    List<Instructor> listInstructors(Role role) throws ServiceException;
 
     /**
      * Creates the account and its student/instructor row in one transaction. The plain password is

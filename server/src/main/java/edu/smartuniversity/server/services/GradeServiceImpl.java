@@ -56,6 +56,9 @@ public final class GradeServiceImpl implements GradeService {
             List<GradeRecord> records = new ArrayList<>();
             for (Enrollment enrollment : enrollmentDao.findByStudent(connection,
                     student.studentId())) {
+                if (enrollment.status() == EnrollmentStatus.DROPPED) {
+                    continue;
+                }
                 String courseName = courseDao.findById(connection, enrollment.courseId())
                         .map(Course::courseName)
                         .orElse(null);
