@@ -3,6 +3,9 @@ package edu.smartuniversity.server.security;
 import edu.smartuniversity.shared.models.User;
 import edu.smartuniversity.shared.models.UserSummary;
 
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -51,6 +54,18 @@ public final class SessionStore {
     /** Removes every live session that belongs to an account, e.g. after the account is deleted. */
     public void removeByUserId(int userId) {
         sessions.entrySet().removeIf(entry -> entry.getValue().userId() == userId);
+    }
+
+    /**
+     * Returns the accounts that are signed in right now, one entry per account even when the same
+     * user opened several sessions. Used by the optional "connected users" administrator feature.
+     */
+    public List<UserSummary> connectedUsers() {
+        Map<Integer, UserSummary> byUser = new LinkedHashMap<>();
+        for (Session session : sessions.values()) {
+            byUser.putIfAbsent(session.userId(), session.user());
+        }
+        return List.copyOf(byUser.values());
     }
 
     /** Visible for tests: number of active sessions. */

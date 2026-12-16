@@ -150,7 +150,8 @@ public final class RequestDispatcher {
                 Operation.UPDATE_COURSE,
                 Operation.DELETE_COURSE,
                 Operation.ASSIGN_INSTRUCTOR,
-                Operation.GET_REGISTRATION_SUMMARY)) {
+                Operation.GET_REGISTRATION_SUMMARY,
+                Operation.GET_CONNECTED_USERS)) {
             map.put(operation, admin);
         }
 

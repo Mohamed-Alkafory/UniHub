@@ -39,5 +39,8 @@ public enum Operation {
     UPDATE_COURSE,
     DELETE_COURSE,
     ASSIGN_INSTRUCTOR,
-    GET_REGISTRATION_SUMMARY
+    GET_REGISTRATION_SUMMARY,
+
+    // Optional advanced features (bonus)
+    GET_CONNECTED_USERS
 }

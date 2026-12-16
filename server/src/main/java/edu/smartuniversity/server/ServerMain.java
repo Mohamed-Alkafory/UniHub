@@ -24,6 +24,7 @@ import edu.smartuniversity.server.handlers.GetAssignedCoursesHandler;
 import edu.smartuniversity.server.handlers.GetClassListHandler;
 import edu.smartuniversity.server.handlers.GetCourseDetailsHandler;
 import edu.smartuniversity.server.handlers.GetCourseEnrollmentHandler;
+import edu.smartuniversity.server.handlers.GetConnectedUsersHandler;
 import edu.smartuniversity.server.handlers.GetCoursesHandler;
 import edu.smartuniversity.server.handlers.GetMyCoursesHandler;
 import edu.smartuniversity.server.handlers.GetProfileHandler;
@@ -139,7 +140,8 @@ public final class ServerMain {
                 .with(Operation.ASSIGN_INSTRUCTOR,
                         new AssignInstructorHandler(adminService))
                 .with(Operation.GET_REGISTRATION_SUMMARY,
-                        new GetRegistrationSummaryHandler(adminService));
+                        new GetRegistrationSummaryHandler(adminService))
+                .with(Operation.GET_CONNECTED_USERS, new GetConnectedUsersHandler(sessions));
 
         UniversityServer server = new UniversityServer(config, dispatcher);
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
