@@ -27,8 +27,9 @@ public interface AdminService {
     List<Instructor> listInstructors(Role role) throws ServiceException;
 
     /**
-     * Creates the account and its student/instructor row in one transaction. The plain password is
-     * hashed with {@code PasswordHasher} before it is stored.
+     * Creates the account and its student/instructor row in one transaction. Only {@code STUDENT}
+     * and {@code INSTRUCTOR} accounts can be created. The plain password is hashed with
+     * {@code PasswordHasher} before it is stored.
      *
      * @throws ServiceException {@code INVALID_REQUEST}, {@code DUPLICATE}
      */
@@ -47,9 +48,10 @@ public interface AdminService {
 
     /**
      * Deletes the account; the student/instructor row and its enrollments/grades are removed by
-     * the schema's cascades. The user's sessions are dropped after the commit.
+     * the schema's cascades. Administrator accounts cannot be deleted. The user's sessions are
+     * dropped after the commit.
      *
-     * @throws ServiceException {@code NOT_FOUND}
+     * @throws ServiceException {@code NOT_FOUND}, {@code FORBIDDEN}
      */
     void deleteUser(int userId) throws ServiceException;
 

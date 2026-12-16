@@ -114,14 +114,14 @@ class AdminServiceImplTest {
     }
 
     @Test
-    void createAdminDoesNotNeedDepartmentOrAcademicYear() throws Exception {
-        UserSummary created = service.createUser("new.admin", "secret1", "New Admin",
-                "newadmin@uni.edu", Role.ADMIN, null, null);
+    void createUserRejectsAdminAccounts() {
+        int before = userDao.findAll(null).size();
 
-        assertEquals(Role.ADMIN, created.role());
-        assertTrue(studentDao.findByUserId(null, created.userId()).isEmpty());
-        assertTrue(instructorDao.findByUserId(null, created.userId()).isEmpty());
-        assertTrue(connection.committed());
+        assertInvalid(() -> service.createUser("new.admin", "secret1", "New Admin",
+                "newadmin@uni.edu", Role.ADMIN, null, null));
+
+        assertEquals(before, userDao.findAll(null).size());
+        assertFalse(connection.committed());
     }
 
     @Test
@@ -144,11 +144,11 @@ class AdminServiceImplTest {
         assertInvalid(() -> service.createUser("teacher2", "secret1", "Teacher Two",
                 "teacher2@uni.edu", Role.INSTRUCTOR, null, null));
         assertInvalid(() -> service.createUser("ab", "secret1", "Short Name",
-                "short@uni.edu", Role.ADMIN, null, null));
+                "short@uni.edu", Role.STUDENT, "CS", 1));
         assertInvalid(() -> service.createUser("student3", "123", "Short Password",
-                "password@uni.edu", Role.ADMIN, null, null));
+                "password@uni.edu", Role.STUDENT, "CS", 1));
         assertInvalid(() -> service.createUser("student4", "secret1", "Bad Email",
-                "not-an-email", Role.ADMIN, null, null));
+                "not-an-email", Role.INSTRUCTOR, "CS", null));
         assertInvalid(() -> service.createUser("student5", "secret1", "No Role",
                 "norole@uni.edu", null, null, null));
     }
@@ -235,6 +235,17 @@ class AdminServiceImplTest {
 
         assertFalse(sessions.find(studentSession.token()).isPresent());
         assertTrue(sessions.find(adminSession.token()).isPresent());
+    }
+
+    @Test
+    void deleteAdminAccountIsForbiddenAndRollsBack() throws Exception {
+        ServiceException error = assertThrows(ServiceException.class,
+                () -> service.deleteUser(ADMIN_USER));
+
+        assertEquals("FORBIDDEN", error.errorCode());
+        assertTrue(userDao.findById(null, ADMIN_USER).isPresent());
+        assertTrue(connection.rolledBack());
+        assertFalse(connection.committed());
     }
 
     @Test

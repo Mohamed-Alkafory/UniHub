@@ -257,12 +257,12 @@ Errors: `FORBIDDEN`.
 | R | `password` | str | plain, hashed by the server |
 | R | `fullName` | str | |
 | R | `email` | str | unique |
-| R | `role` | `Role` | `STUDENT`, `INSTRUCTOR` or `ADMIN` |
+| R | `role` | `Role` | `STUDENT` or `INSTRUCTOR`; `ADMIN` is rejected |
 | R | `department` | str | required for students/instructors |
 | R | `academicYear` | int | required for students |
 | D | `userSummary` | `UserSummary` | created account |
 
-Errors: `INVALID_REQUEST`, `DUPLICATE`.
+Errors: `INVALID_REQUEST` (including when `role` is `ADMIN`), `DUPLICATE`.
 
 #### `UPDATE_USER`
 
@@ -281,9 +281,9 @@ Errors: `INVALID_REQUEST`, `DUPLICATE`, `NOT_FOUND`.
 
 | | Name | Type | Notes |
 | --- | --- | --- | --- |
-| R | `userId` | int | required |
+| R | `userId` | int | required; must not belong to an administrator |
 
-`D`: empty. Errors: `NOT_FOUND`.
+`D`: empty. Errors: `NOT_FOUND`, `FORBIDDEN` (administrator accounts cannot be deleted).
 
 #### `CREATE_COURSE`
 
