@@ -1,6 +1,7 @@
 package edu.smartuniversity.client.controllers;
 
 import edu.smartuniversity.client.api.Responses;
+import edu.smartuniversity.client.network.NetworkException;
 import edu.smartuniversity.client.ui.AppNavigator;
 import edu.smartuniversity.client.ui.Validation;
 import edu.smartuniversity.shared.models.UserSummary;
@@ -96,6 +97,11 @@ public final class LoginController {
 
     private void onError(Throwable error) {
         setBusy(false);
+        if (error instanceof NetworkException) {
+            // NetworkException messages are already written for the user.
+            showStatus(error.getMessage(), true);
+            return;
+        }
         String detail = error == null || error.getMessage() == null ? "" : ": " + error.getMessage();
         showStatus("Cannot reach the server" + detail, true);
     }

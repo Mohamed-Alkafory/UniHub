@@ -4,9 +4,10 @@
 JavaFX client talks to a Java application server over TCP sockets; the server owns all MySQL access
 through JDBC.
 
-> **Status: scaffold only.** The repository builds and runs, the network round-trip works, and every
-> operation currently returns `"Not implemented: <OPERATION>"`. Features are intentionally not
-> implemented yet so the team can build them in parallel.
+> **Status: implemented.** All 23 protocol operations (authentication, student, instructor and
+> administrator features) are wired through the TCP server to MySQL via JDBC. The client talks to
+> the server through the shared binary protocol; passwords are stored and checked as SHA-256
+> hashes, and sessions are required for every operation except `LOGIN`.
 
 ## Architecture
 
@@ -100,7 +101,7 @@ mvn -pl server exec:java
 ```
 
 The server listens on port `5000`. Override it with an argument or the `SMART_UNI_PORT`
-environment variable:
+environment variable (all network settings are listed in the table below):
 
 ```bash
 mvn -pl server exec:java -Dexec.args=5050
@@ -114,6 +115,21 @@ $env:SMART_UNI_PORT = "5050"
 mvn -pl server exec:java
 ```
 
+#### Server network settings
+
+Each setting is optional. Sources, strongest first: command-line argument / system property,
+environment variable, `server/src/main/resources/server.properties` (copy it from
+`server.properties.example`; git-ignored), default.
+
+| Setting | System property | `server.properties` key | Default |
+| --- | --- | --- | --- |
+| Port | `smartuni.server.port` (or argument 1, or `SMART_UNI_PORT`) | `server.port` | `5000` |
+| Worker threads = max connected clients | `smartuni.server.poolSize` | `server.poolSize` | `16` |
+| Idle timeout (seconds) | `smartuni.server.idleTimeoutSeconds` | `server.idleTimeoutSeconds` | `300` |
+
+When all workers are busy, a new client receives a "Server is busy" reply instead of hanging.
+Press `Ctrl+C` to stop the server: it disconnects every client cleanly first.
+
 ### 4. Run the client
 
 In a second terminal:
@@ -122,10 +138,11 @@ In a second terminal:
 mvn -pl client javafx:run
 ```
 
-The login window opens. Enter any credentials: the server replies with
-`Not implemented: LOGIN`, which the client shows. Point the client at another host/port with
-`-Dsmartuni.server.host=...` / `-Dsmartuni.server.port=...` or a `client.properties` file
-(see `client/src/main/resources/client.properties.example`).
+The login window opens. Sign in with one of the demo accounts below. Point the client at another
+host/port with `-Dsmartuni.server.host=...` / `-Dsmartuni.server.port=...` or a `client.properties`
+file (see `client/src/main/resources/client.properties.example`, which also lists the connect and
+read timeouts). If the server is not running, the login screen shows
+"Cannot connect to the server at localhost:5000. Make sure the server is running."
 
 > If `javafx:run` cannot find JavaFX, make sure the `client` module was installed by the
 > `mvn clean install` step above, and that `JAVA_HOME` points at JDK 21.
@@ -142,8 +159,9 @@ Passwords are stored only as hashes. These are the plain passwords used to gener
 | `student2` | `Student@123` | STUDENT |
 | `student3` | `Student@123` | STUDENT |
 
-`LOGIN` is not implemented in the scaffold, so these accounts become usable once `AuthService` and
-the login handler are implemented.
+These accounts are inserted by `database/seed.sql` and are ready to use once the database has been
+created and seeded as described above. The seed also contains three courses and two enrollments;
+`Database Systems` has capacity 2 so the last-seat rule can be demonstrated.
 
 ## Project structure
 
@@ -159,16 +177,18 @@ the login handler are implemented.
 │       └── protocol/        Codec, ProtocolKeys
 ├── server/                  Application server
 │   └── src/main/java/edu/smartuniversity/server/
-│       ├── network/         UniversityServer, ClientHandler
-│       ├── handlers/        RequestDispatcher, RequestHandler
-│       ├── services/        Business-rule interfaces (TODO)
+│       ├── network/         UniversityServer, ClientHandler, ServerConfig
+│       ├── handlers/        RequestDispatcher, RequestHandler and operation handlers
+│       ├── services/        Service interfaces and implementations
 │       ├── concurrency/     CourseLockManager
-│       ├── dao/             DAO interfaces (take Connection)
+│       ├── dao/             DAO interfaces and JDBC DAO implementations
 │       ├── connection/      DatabaseConfig, ConnectionFactory
-│       └── security/        PasswordHasher
+│       └── security/        PasswordHasher, Session, SessionStore
 ├── client/                  JavaFX client
 │   ├── src/main/java/edu/smartuniversity/client/
 │   │   ├── controllers/     FXML controllers
+│   │   ├── api/             ApiClient, Responses
+│   │   ├── ui/              AppNavigator, Session, Validation
 │   │   └── network/         ClientConfig, ServerConnection, ClientNetwork
 │   └── src/main/resources/edu/smartuniversity/client/views/  FXML
 ├── database/                schema.sql, seed.sql

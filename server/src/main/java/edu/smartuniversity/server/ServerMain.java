@@ -38,6 +38,7 @@ import edu.smartuniversity.server.handlers.UpdateGradeHandler;
 import edu.smartuniversity.server.handlers.UpdateProfileHandler;
 import edu.smartuniversity.server.handlers.UpdateUserHandler;
 import edu.smartuniversity.server.handlers.ViewGradesHandler;
+import edu.smartuniversity.server.network.ServerConfig;
 import edu.smartuniversity.server.network.UniversityServer;
 import edu.smartuniversity.server.security.SessionStore;
 import edu.smartuniversity.server.services.AdminService;
@@ -55,32 +56,30 @@ import edu.smartuniversity.server.services.InstructorService;
 import edu.smartuniversity.server.services.InstructorServiceImpl;
 import edu.smartuniversity.server.services.ProfileService;
 import edu.smartuniversity.server.services.ProfileServiceImpl;
-import edu.smartuniversity.shared.models.Enrollment;
-import edu.smartuniversity.shared.models.EnrollmentStatus;
-import edu.smartuniversity.shared.models.Grade;
 import edu.smartuniversity.shared.operations.Operation;
 
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.net.BindException;
 
 /**
  * Entry point of the application server.
  *
- * <p>Usage: {@code java edu.smartuniversity.server.ServerMain [port]}. The port defaults to
- * 5000, or the value of the {@code SMART_UNI_PORT} environment variable.</p>
+ * <p>Usage: {@code java edu.smartuniversity.server.ServerMain [port]}. Every setting (port, number
+ * of workers, idle timeout) and where it can come from is described in {@link ServerConfig}.</p>
  */
 public final class ServerMain {
-
-    private static final int DEFAULT_PORT = 5000;
-    private static final int DEFAULT_POOL_SIZE = 16;
 
     private ServerMain() {
     }
 
-    public static void main(String[] args) throws Exception {
-        int port = resolvePort(args);
-        int poolSize = Integer.parseInt(
-                System.getProperty("smartuni.server.poolSize", String.valueOf(DEFAULT_POOL_SIZE)));
+    public static void main(String[] args) {
+        ServerConfig config;
+        try {
+            config = ServerConfig.load(args);
+        } catch (IllegalArgumentException e) {
+            System.err.println("Configuration error: " + e.getMessage());
+            System.exit(2);
+            return;
+        }
 
         SessionStore sessions = new SessionStore();
 
@@ -142,30 +141,22 @@ public final class ServerMain {
                 .with(Operation.GET_REGISTRATION_SUMMARY,
                         new GetRegistrationSummaryHandler(adminService));
 
-        UniversityServer server = new UniversityServer(port, poolSize, dispatcher);
-        Runtime.getRuntime().addShutdownHook(new Thread(server::shutdown, "server-shutdown"));
+        UniversityServer server = new UniversityServer(config, dispatcher);
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            server.shutdown();
+            System.out.println("UniHub server stopped.");
+        }, "server-shutdown"));
 
-        // TODO(network): load TLS/socket timeouts and configuration from a server.properties file.
-        server.start();
-    }
-
-    private static int resolvePort(String[] args) {
-        if (args.length > 0) {
-            return Integer.parseInt(args[0]);
+        try {
+            server.start();
+        } catch (BindException e) {
+            System.err.println("Port " + config.port() + " is already in use. "
+                    + "Stop the other server or choose another port.");
+            System.exit(1);
+        } catch (Exception e) {
+            System.err.println("Server failed to start: " + e.getMessage());
+            e.printStackTrace();
+            System.exit(1);
         }
-        String fromEnv = System.getenv("SMART_UNI_PORT");
-        if (fromEnv != null && !fromEnv.isBlank()) {
-            return Integer.parseInt(fromEnv);
-        }
-        return DEFAULT_PORT;
     }
-
-    /**
-     * Kept as a reminder of the intended threading model: one bounded pool serves all clients,
-     * so a slow client cannot exhaust the JVM.
-     */
-    static ExecutorService newPool(int poolSize) {
-        return Executors.newFixedThreadPool(poolSize);
-    }
-
 }

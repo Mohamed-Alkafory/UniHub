@@ -1,4 +1,8 @@
 # Copy this file to client/src/main/resources/client.properties if you need non-default settings.
 # client/src/main/resources/client.properties is git-ignored.
+# Every key is optional; the value shown is the default.
 server.host=localhost
 server.port=5000
+# How long to wait while connecting, and for the server's answer (milliseconds).
+server.connectTimeoutMs=5000
+server.readTimeoutMs=15000
