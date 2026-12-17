@@ -46,6 +46,7 @@ public final class ProtocolKeys {
     // Optional advanced features (bonus)
     public static final String MESSAGES = "messages";
     public static final String NOTIFICATIONS = "notifications";
+    public static final String CONTACTS = "contacts";
     public static final String AUDIT_ENTRIES = "auditEntries";
     public static final String REPORT = "report";
     public static final String OLD_PASSWORD = "oldPassword";

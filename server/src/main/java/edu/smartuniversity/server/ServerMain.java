@@ -28,6 +28,7 @@ import edu.smartuniversity.server.chat.ChatStore;
 import edu.smartuniversity.server.handlers.ChangePasswordHandler;
 import edu.smartuniversity.server.handlers.ExportReportHandler;
 import edu.smartuniversity.server.handlers.GetAuditLogHandler;
+import edu.smartuniversity.server.handlers.ChatContactsHandler;
 import edu.smartuniversity.server.handlers.GetConnectedUsersHandler;
 import edu.smartuniversity.server.handlers.GetMessagesHandler;
 import edu.smartuniversity.server.handlers.GetNotificationsHandler;
@@ -156,6 +157,7 @@ public final class ServerMain {
                 .with(Operation.SEND_MESSAGE,
                         new SendMessageHandler(chatStore, notificationStore))
                 .with(Operation.GET_MESSAGES, new GetMessagesHandler(chatStore))
+                .with(Operation.GET_CHAT_CONTACTS, new ChatContactsHandler(adminService))
                 .with(Operation.GET_NOTIFICATIONS,
                         new GetNotificationsHandler(notificationStore))
                 .with(Operation.EXPORT_REGISTRATION_REPORT,

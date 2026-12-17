@@ -256,6 +256,11 @@ public final class ApiClient {
         send(Operation.GET_MESSAGES, session.parameters(), onResponse, onError);
     }
 
+    /** Student/instructor: the accounts this user may message. */
+    public void getChatContacts(Consumer<Response> onResponse, Consumer<Throwable> onError) {
+        send(Operation.GET_CHAT_CONTACTS, session.parameters(), onResponse, onError);
+    }
+
     /** The newest notifications for the signed-in account. */
     public void getNotifications(Consumer<Response> onResponse, Consumer<Throwable> onError) {
         send(Operation.GET_NOTIFICATIONS, session.parameters(), onResponse, onError);

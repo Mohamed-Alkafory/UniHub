@@ -178,6 +178,7 @@ public final class RequestDispatcher {
         // the same operation in both loops above would leave only the last one applied.
         map.put(Operation.SEND_MESSAGE, Set.of(Role.STUDENT, Role.INSTRUCTOR));
         map.put(Operation.GET_MESSAGES, Set.of(Role.STUDENT, Role.INSTRUCTOR));
+        map.put(Operation.GET_CHAT_CONTACTS, Set.of(Role.STUDENT, Role.INSTRUCTOR));
 
         // Shared by every signed-in role, so these are set once after the per-role loops.
         map.put(Operation.GET_NOTIFICATIONS, Set.of(Role.STUDENT, Role.INSTRUCTOR, Role.ADMIN));
